@@ -1,256 +1,290 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkinTrade — CS2 Marketplace</title>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d16;color:#f4f6fb;font-family:Arial,sans-serif}
-a{color:inherit;text-decoration:none}
-header{height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #202a3b;background:#0d1320}
-.logo{font-size:27px;font-weight:900;color:#58a6ff;letter-spacing:-1px}
+body{margin:0;background:#090e18;color:#f4f6fb;font-family:Arial,sans-serif}
+header{padding:18px 6%;background:#101827;border-bottom:1px solid #263449;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:900;color:#58a6ff}
 .logo span{color:white}
-nav{display:flex;gap:28px;color:#aab5c8;font-size:14px}
-nav a:hover{color:#58a6ff}
-.header-right{display:flex;align-items:center;gap:12px}
-.login{background:#19263a;border:1px solid #2c405d;padding:11px 18px;border-radius:9px;font-size:13px}
-.hero{padding:75px 7% 65px;background:radial-gradient(ellipse at 75% 30%,#16365d 0%,#101b2e 30%,#090d16 72%)}
-.hero-inner{max-width:1150px;margin:auto}
-.eyebrow{color:#58a6ff;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
-.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.08;max-width:700px;margin:18px 0}
+nav{display:flex;gap:20px;font-size:14px}
+a{color:#c5d1e2;text-decoration:none}
+a:hover{color:#58a6ff}
+.hero{padding:55px 6%;background:radial-gradient(ellipse at 75% 30%,#18385c,#090e18 70%)}
+.hero h1{font-size:clamp(32px,5vw,54px);margin:10px 0}
 .hero h1 span{color:#58a6ff}
-.hero p{color:#aab5c8;font-size:17px;line-height:1.6;max-width:540px}
-.hero-button{display:inline-block;margin-top:22px;background:#2585ed;padding:15px 25px;border-radius:9px;font-weight:bold}
-.hero-button:hover{background:#4599f5}
-.stats{display:flex;gap:38px;margin-top:45px;flex-wrap:wrap}
-.stat strong{display:block;font-size:21px}
-.stat small{color:#8290a7}
-main{max-width:1250px;margin:auto;padding:45px 6%}
-.section-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-h2{font-size:27px;margin:0 0 8px}
-.subtitle{color:#8794aa;font-size:14px;margin:0}
-.search-row{display:flex;gap:12px;margin:28px 0 22px;flex-wrap:wrap}
-.search{flex:1;min-width:200px;background:#111a29;border:1px solid #29364a;border-radius:9px;padding:14px 16px;color:white;font-size:14px;outline:none}
-.search:focus{border-color:#398ee8}
-select{background:#111a29;border:1px solid #29364a;border-radius:9px;padding:13px;color:#dce5f4;font-size:14px}
-.categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;margin-bottom:25px}
-.category{white-space:nowrap;border:1px solid #29364a;background:#111a29;color:#aab5c8;padding:10px 16px;border-radius:8px;cursor:pointer}
-.category.active,.category:hover{background:#1b4777;border-color:#368de8;color:white}
-.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.skin{background:#111927;border:1px solid #263449;border-radius:13px;overflow:hidden;transition:.2s}
-.skin:hover{transform:translateY(-4px);border-color:#438edb}
-.art{height:175px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#254a70,#142236 65%,#101827)}
-.art:before{content:"";position:absolute;width:220px;height:90px;border:2px solid #ffffff20;border-radius:50%;transform:rotate(-25deg)}
-.art:after{content:"";position:absolute;width:170px;height:2px;background:#ffffff25;transform:rotate(-25deg)}
-.art .weapon{font-size:37px;font-weight:900;letter-spacing:2px;color:#d6e8ff;text-shadow:0 5px 25px #000;z-index:1}
-.art.red{background:radial-gradient(ellipse at center,#713b42,#2a1b29 70%,#101827)}
-.art.gold{background:radial-gradient(ellipse at center,#76613b,#30291e 70%,#101827)}
-.art.purple{background:radial-gradient(ellipse at center,#563e83,#241d3c 70%,#101827)}
-.art.green{background:radial-gradient(ellipse at center,#35634e,#1b302c 70%,#101827)}
-.art.blue{background:radial-gradient(ellipse at center,#315c85,#182b43 70%,#101827)}
-.art .tag{position:absolute;top:12px;left:12px;background:#0a101ccc;color:#b8d9ff;padding:6px 9px;border-radius:5px;font-size:10px;z-index:2}
-.skin-info{padding:17px}
-.skin-info h3{margin:0 0 7px;font-size:16px}
-.condition{color:#8492a8;font-size:12px}
-.skin-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:19px}
-.price{font-size:20px;font-weight:bold}
-.buy{border:0;background:#247fe0;color:white;padding:10px 13px;border-radius:7px;font-weight:bold;cursor:pointer}
-.buy:hover{background:#4599f5}
-.empty{display:none;color:#9aa8bd;padding:35px;text-align:center;grid-column:1/-1}
-.info{margin-top:55px;padding:30px;background:#111927;border:1px solid #263449;border-radius:13px}
-.info h2{font-size:22px}
-.info p{color:#9ba8bb;line-height:1.7;font-size:14px}
-footer{border-top:1px solid #202a3b;padding:28px 6%;color:#748198;text-align:center;font-size:12px}
-@media(max-width:800px){.skins{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:13px}}
-@media(max-width:560px){
- header{height:auto;min-height:68px;padding:15px 5%;flex-wrap:wrap;gap:13px}
- .logo{font-size:24px}
- nav{order:3;width:100%;justify-content:space-between;font-size:12px;padding-top:8px}
- .login{padding:9px 12px}
- .hero{padding:55px 6% 45px}
- .hero p{font-size:15px}
- .stats{gap:22px;margin-top:32px}
- main{padding:35px 5%}
- .skins{grid-template-columns:1fr 1fr;gap:10px}
- .art{height:125px}
- .art .weapon{font-size:25px}
- .skin-info{padding:12px}
- .skin-info h3{font-size:13px}
- .price{font-size:16px}
- .buy{padding:9px;font-size:11px}
- .skin-bottom{gap:5px;flex-wrap:wrap}
- h2{font-size:23px}
-}
+.hero p{color:#a6b3c7;line-height:1.6}
+main{max-width:1300px;margin:auto;padding:35px 5%}
+h2{font-size:25px;margin:0 0 8px}
+.muted{color:#8e9db2;font-size:14px}
+.searchrow{display:flex;gap:10px;margin:25px 0 15px;flex-wrap:wrap}
+input,select{background:#121d2e;border:1px solid #30415a;color:white;padding:14px;border-radius:9px;font-size:14px}
+input{flex:1;min-width:190px}
+select{max-width:100%;min-width:145px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.filter{padding:9px 14px;background:#152238;color:#c3d0e3;border:1px solid #30415a;border-radius:8px;cursor:pointer}
+.filter.active,.filter:hover{background:#2169ae;color:white;border-color:#398ee8}
+.options{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.check{display:flex;align-items:center;gap:7px;color:#aab8ca;font-size:13px}
+.check input{min-width:auto}
+.status{padding:14px;background:#121d2e;border-radius:9px;color:#a9bad0;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card{background:#121c2b;border:1px solid #293a52;border-radius:12px;overflow:hidden;min-width:0}
+.card:hover{border-color:#438edb}
+.imagebox{height:155px;background:radial-gradient(ellipse,#243e5e,#111c2c);display:flex;align-items:center;justify-content:center;padding:12px}
+.imagebox img{max-width:100%;max-height:140px;object-fit:contain}
+.details{padding:13px}
+.name{font-size:14px;font-weight:bold;min-height:34px;line-height:1.35}
+.weapon{font-size:12px;color:#8da2bd;margin:5px 0}
+.rarity{font-size:11px;margin:8px 0}
+.price{font-weight:bold;font-size:15px;margin-top:12px}
+.more{display:block;margin:25px auto;background:#237bd5;color:white;border:0;border-radius:8px;padding:13px 25px;font-size:14px;cursor:pointer}
+.more:disabled{opacity:.5}
+footer{text-align:center;padding:30px;color:#718198;border-top:1px solid #263449;font-size:12px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.imagebox{height:125px}.imagebox img{max-height:110px}.details{padding:10px}.name{font-size:12px}header{padding:15px 5%}nav{width:100%;justify-content:space-between}.hero{padding:42px 5%}main{padding:30px 4%}}
 </style>
 </head>
-
 <body>
 
 <header>
-  <a class="logo" href="#">Skin<span>Trade</span></a>
+  <div class="logo">Skin<span>Trade</span></div>
   <nav>
     <a href="#">Главная</a>
     <a href="#catalog">Каталог</a>
     <a href="#about">О площадке</a>
   </nav>
-  <div class="header-right">
-    <a class="login" href="#" onclick="demo();return false;">Войти</a>
-  </div>
 </header>
 
 <section class="hero">
-  <div class="hero-inner">
-    <div class="eyebrow">CS2 COMMUNITY MARKETPLACE</div>
-    <h1>Твой инвентарь.<br><span>Твои правила.</span></h1>
-    <p>Покупай и продавай скины Counter-Strike 2. Находи интересные предложения и следи за рынком в одном месте.</p>
-    <a class="hero-button" href="#catalog">Перейти в каталог →</a>
-    <div class="stats">
-      <div class="stat"><strong>CS2</strong><small>Мир скинов</small></div>
-      <div class="stat"><strong>₽ RUB</strong><small>Цены в рублях</small></div>
-      <div class="stat"><strong>24/7</strong><small>Каталог доступен всегда</small></div>
-    </div>
-  </div>
+  <div class="muted">CS2 COMMUNITY MARKETPLACE</div>
+  <h1>Твой инвентарь.<br><span>Твои правила.</span></h1>
+  <p>Тысячи предметов Counter-Strike 2 в одном каталоге.<br>Находи нужные скины и изучай доступные варианты.</p>
 </section>
 
 <main id="catalog">
-  <div class="section-top">
-    <div>
-      <h2>Популярные скины</h2>
-      <p class="subtitle">Выбирай предметы для своего инвентаря</p>
-    </div>
-  </div>
+  <h2>Каталог CS2</h2>
+  <p class="muted">Оружие, ножи, перчатки и их раскраски</p>
 
-  <div class="search-row">
-    <input class="search" id="search" type="search" placeholder="Поиск скина, например AK-47...">
+  <div class="searchrow">
+    <input id="search" placeholder="Поиск: P90, AK-47, Asiimov..." type="search">
     <select id="sort">
-      <option value="default">Сначала популярные</option>
-      <option value="cheap">Сначала дешевле</option>
-      <option value="expensive">Сначала дороже</option>
+      <option value="name">По названию</option>
+      <option value="rarity">По редкости</option>
     </select>
   </div>
 
-  <div class="categories">
-    <button class="category active" data-filter="all">Все предметы</button>
-    <button class="category" data-filter="rifle">Винтовки</button>
-    <button class="category" data-filter="pistol">Пистолеты</button>
-    <button class="category" data-filter="knife">Ножи</button>
-    <button class="category" data-filter="gloves">Перчатки</button>
+  <div class="filters" id="categories">
+    <button class="filter active" data-category="all">Все предметы</button>
   </div>
 
-  <div class="skins" id="skins">
-
-    <article class="skin" data-category="rifle" data-name="AK-47 Redline" data-price="1500">
-      <div class="art red"><span class="tag">ПОПУЛЯРНОЕ</span><span class="weapon">AK-47</span></div>
-      <div class="skin-info">
-        <h3>AK-47 | Redline</h3>
-        <div class="condition">Field-Tested</div>
-        <div class="skin-bottom"><span class="price">1 500 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
-      </div>
-    </article>
-
-    <article class="skin" data-category="rifle" data-name="AWP Asiimov" data-price="8500">
-      <div class="art"><span class="tag">ХИТ</span><span class="weapon">AWP</span></div>
-      <div class="skin-info">
-        <h3>AWP | Asiimov</h3>
-        <div class="condition">Field-Tested</div>
-        <div class="skin-bottom"><span class="price">8 500 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
-      </div>
-    </article>
-
-    <article class="skin" data-category="knife" data-name="Karambit Doppler" data-price="45000">
-      <div class="art purple"><span class="tag">РЕДКИЙ</span><span class="weapon">KARAMBIT</span></div>
-      <div class="skin-info">
-        <h3>Karambit | Doppler</h3>
-        <div class="condition">Factory New</div>
-        <div class="skin-bottom"><span class="price">45 000 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
-      </div>
-    </article>
-
-    <article class="skin" data-category="pistol" data-name="Glock Fade" data-price="12000">
-      <div class="art gold"><span class="weapon">GLOCK-18</span></div>
-      <div class="skin-info">
-        <h3>Glock-18 | Fade</h3>
-        <div class="condition">Factory New</div>
-        <div class="skin-bottom"><span class="price">12 000 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
-      </div>
-    </article>
-
-    <article class="skin" data-category="rifle" data-name="M4A1-S Printstream" data-price="9800">
-      <div class="art blue"><span class="weapon">M4A1-S</span></div>
-      <div class="skin-info">
-        <h3>M4A1-S | Printstream</h3>
-        <div class="condition">Minimal Wear</div>
-        <div class="skin-bottom"><span class="price">9 800 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
-      </div>
-    </article>
-
-    <article class="skin" data-category="gloves" data-name="Sport Gloves Vice" data-price="52000">
-      <div class="art purple"><span class="weapon">GLOVES</span></div>
-      <div class="skin-info">
-        <h3>Sport Gloves | Vice</h3>
-        <div class="condition">Field-Tested</div>
-        <div class="skin-bottom"><span class="price">52 000 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
-      </div>
-    </article>
-
+  <div class="options">
+    <label class="check">
+      <input type="checkbox" id="stattrak">
+      Только StatTrak
+    </label>
+    <label class="check">
+      <input type="checkbox" id="souvenir">
+      Только Souvenir
+    </label>
+    <select id="wear">
+      <option value="all">Любой износ</option>
+      <option>Factory New</option>
+      <option>Minimal Wear</option>
+      <option>Field-Tested</option>
+      <option>Well-Worn</option>
+      <option>Battle-Scarred</option>
+    </select>
   </div>
-  <div class="empty" id="empty">Ничего не найдено. Попробуй изменить запрос.</div>
 
-  <section class="info" id="about">
-    <h2>Добро пожаловать в SkinTrade</h2>
-    <p>SkinTrade — концепция торговой площадки для сообщества Counter-Strike 2. Здесь игроки смогут находить предметы, сравнивать предложения и торговать с другими пользователями. Мы работаем над развитием проекта.</p>
+  <div class="status" id="status">Загружаем каталог CS2...</div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" style="display:none">Показать ещё</button>
+
+  <section id="about" style="margin-top:55px">
+    <h2>О SkinTrade</h2>
+    <p class="muted">SkinTrade — независимая торговая площадка для сообщества Counter-Strike 2. Каталог предметов загружается из открытой базы данных CS2. Реальные объявления, покупки и продажи будут подключены на следующих этапах.</p>
   </section>
 </main>
 
-<footer>
-  SkinTrade © 2026 · Независимый проект сообщества CS2
-</footer>
+<footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer>
 
 <script>
-const search=document.getElementById('search');
-const sort=document.getElementById('sort');
-const grid=document.getElementById('skins');
-const empty=document.getElementById('empty');
-let activeFilter='all';
+const API="https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json";
+
+const grid=document.getElementById("grid");
+const statusBox=document.getElementById("status");
+const search=document.getElementById("search");
+const sort=document.getElementById("sort");
+const wear=document.getElementById("wear");
+const stattrak=document.getElementById("stattrak");
+const souvenir=document.getElementById("souvenir");
+const more=document.getElementById("more");
+const categories=document.getElementById("categories");
+
+let skins=[];
+let selectedCategory="all";
+let visibleCount=40;
+let filtered=[];
+
+function normalize(value){
+  return String(value||"").toLowerCase().trim();
+}
+
+function loadCategories(){
+  const names=[...new Set(skins.map(s=>s.category?.name).filter(Boolean))].sort();
+
+  names.forEach(name=>{
+    const button=document.createElement("button");
+    button.className="filter";
+    button.textContent=name;
+    button.dataset.category=name;
+    button.addEventListener("click",()=>{
+      selectedCategory=name;
+      updateButtons(button);
+      updateCatalog();
+    });
+    categories.appendChild(button);
+  });
+}
+
+function updateButtons(active){
+  categories.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+  active.classList.add("active");
+}
 
 function updateCatalog(){
-  const query=search.value.toLowerCase().trim();
-  const cards=Array.from(grid.querySelectorAll('.skin'));
+  const query=normalize(search.value);
+  const selectedWear=wear.value;
 
-  cards.forEach(card=>{
-    const matchesName=card.dataset.name.toLowerCase().includes(query);
-    const matchesCategory=activeFilter==='all'||card.dataset.category===activeFilter;
-    card.style.display=matchesName&&matchesCategory?'':'none';
+  filtered=skins.filter(s=>{
+    const searchable=[
+      s.name,
+      s.weapon?.name,
+      s.pattern?.name,
+      s.category?.name,
+      s.rarity?.name
+    ].join(" ").toLowerCase();
+
+    if(query&&!searchable.includes(query))return false;
+    if(selectedCategory!=="all"&&s.category?.name!==selectedCategory)return false;
+    if(stattrak.checked&&!s.stattrak)return false;
+    if(souvenir.checked&&!s.souvenir)return false;
+    if(selectedWear!=="all"&&!(s.wears||[]).some(w=>w.name===selectedWear))return false;
+
+    return true;
   });
 
-  const visible=cards.filter(card=>card.style.display!=='none');
-  visible.sort((a,b)=>{
-    if(sort.value==='cheap') return Number(a.dataset.price)-Number(b.dataset.price);
-    if(sort.value==='expensive') return Number(b.dataset.price)-Number(a.dataset.price);
-    return 0;
-  });
-  visible.forEach(card=>grid.appendChild(card));
-  empty.style.display=visible.length?'none':'block';
+  if(sort.value==="name"){
+    filtered.sort((a,b)=>a.name.localeCompare(b.name));
+  }else{
+    filtered.sort((a,b)=>a.rarity?.name.localeCompare(b.rarity?.name));
+  }
+
+  visibleCount=40;
+  render();
 }
 
-search.addEventListener('input',updateCatalog);
-sort.addEventListener('change',updateCatalog);
+function render(){
+  grid.innerHTML="";
+  const shown=filtered.slice(0,visibleCount);
 
-document.querySelectorAll('.category').forEach(button=>{
-  button.addEventListener('click',()=>{
-    document.querySelectorAll('.category').forEach(item=>item.classList.remove('active'));
-    button.classList.add('active');
-    activeFilter=button.dataset.filter;
-    updateCatalog();
+  shown.forEach(s=>{
+    const card=document.createElement("article");
+    card.className="card";
+
+    const imagebox=document.createElement("div");
+    imagebox.className="imagebox";
+
+    const img=document.createElement("img");
+    img.src=s.image||"";
+    img.alt=s.name;
+    img.loading="lazy";
+    img.onerror=()=>{img.style.display="none";imagebox.textContent="CS2";};
+    imagebox.appendChild(img);
+
+    const details=document.createElement("div");
+    details.className="details";
+
+    const name=document.createElement("div");
+    name.className="name";
+    name.textContent=s.name;
+
+    const weapon=document.createElement("div");
+    weapon.className="weapon";
+    weapon.textContent=s.weapon?.name||s.category?.name||"CS2";
+
+    const rarity=document.createElement("div");
+    rarity.className="rarity";
+    rarity.textContent=s.rarity?.name||"Редкость не указана";
+    rarity.style.color=s.rarity?.color||"#aab8ca";
+
+    const price=document.createElement("div");
+    price.className="price";
+    price.textContent="Цена не указана";
+
+    const variants=document.createElement("div");
+    variants.className="weapon";
+    const options=[];
+    if(s.stattrak)options.push("StatTrak");
+    if(s.souvenir)options.push("Souvenir");
+    variants.textContent=options.length?options.join(" · "):"Обычный вариант";
+
+    details.append(name,weapon,rarity,variants,price);
+    card.append(imagebox,details);
+    grid.appendChild(card);
   });
+
+  statusBox.textContent=`Найдено предметов: ${filtered.length.toLocaleString("ru-RU")}`;
+
+  more.style.display=visibleCount<filtered.length?"block":"none";
+}
+
+async function loadSkins(){
+  try{
+    statusBox.textContent="Загружаем базу предметов CS2...";
+    const response=await fetch(API);
+
+    if(!response.ok)throw new Error("Не удалось получить базу предметов");
+
+    skins=await response.json();
+
+    if(!Array.isArray(skins))throw new Error("Неверный формат базы данных");
+
+    loadCategories();
+    updateCatalog();
+  }catch(error){
+    statusBox.textContent="Не удалось загрузить каталог. Проверь интернет и попробуй ещё раз.";
+    const retry=document.createElement("button");
+    retry.className="more";
+    retry.textContent="Повторить загрузку";
+    retry.onclick=loadSkins;
+    grid.appendChild(retry);
+  }
+}
+
+search.addEventListener("input",updateCatalog);
+sort.addEventListener("change",updateCatalog);
+wear.addEventListener("change",updateCatalog);
+stattrak.addEventListener("change",updateCatalog);
+souvenir.addEventListener("change",updateCatalog);
+
+categories.querySelector('[data-category="all"]').addEventListener("click",e=>{
+  selectedCategory="all";
+  updateButtons(e.target);
+  updateCatalog();
 });
 
-function demo(){
-  alert('Это демонстрационная версия SkinTrade. Покупки и вход пока не подключены.');
-}
-</script>
+more.addEventListener("click",()=>{
+  visibleCount+=40;
+  render();
+});
 
+loadSkins();
+</script>
 </body>
 </html>
