@@ -7,46 +7,64 @@
 <title>SkinTrade — CS2 Marketplace</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090e18;color:#f4f6fb;font-family:Arial,sans-serif}
-header{padding:18px 6%;background:#101827;border-bottom:1px solid #263449;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.logo{font-size:27px;font-weight:900;color:#58a6ff}
+body{margin:0;background:#090909;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:18px 6%;background:#111;border-bottom:1px solid #39200d;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:900;color:#ff7900}
 .logo span{color:white}
 nav{display:flex;gap:20px;font-size:14px}
-a{color:#c5d1e2;text-decoration:none}
-a:hover{color:#58a6ff}
-.hero{padding:55px 6%;background:radial-gradient(ellipse at 75% 30%,#18385c,#090e18 70%)}
+a{color:#ddd;text-decoration:none}
+a:hover{color:#ff7900}
+.hero{padding:55px 6%;background:radial-gradient(ellipse at 75% 30%,#542607,#090909 70%)}
 .hero h1{font-size:clamp(32px,5vw,54px);margin:10px 0}
-.hero h1 span{color:#58a6ff}
-.hero p{color:#a6b3c7;line-height:1.6}
+.hero h1 span{color:#ff7900}
+.hero p{color:#b7b7b7;line-height:1.6}
 main{max-width:1300px;margin:auto;padding:35px 5%}
 h2{font-size:25px;margin:0 0 8px}
-.muted{color:#8e9db2;font-size:14px}
+.muted{color:#999;font-size:14px}
 .searchrow{display:flex;gap:10px;margin:25px 0 15px;flex-wrap:wrap}
-input,select{background:#121d2e;border:1px solid #30415a;color:white;padding:14px;border-radius:9px;font-size:14px}
+input,select{background:#171717;border:1px solid #49301e;color:white;padding:14px;border-radius:9px;font-size:14px}
 input{flex:1;min-width:190px}
 select{max-width:100%;min-width:145px}
 .filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
-.filter{padding:9px 14px;background:#152238;color:#c3d0e3;border:1px solid #30415a;border-radius:8px;cursor:pointer}
-.filter.active,.filter:hover{background:#2169ae;color:white;border-color:#398ee8}
+.filter{padding:9px 14px;background:#1a1a1a;color:#ddd;border:1px solid #49301e;border-radius:8px;cursor:pointer}
+.filter.active,.filter:hover{background:#ff7900;color:#111;border-color:#ff7900}
 .options{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:18px 0}
-.check{display:flex;align-items:center;gap:7px;color:#aab8ca;font-size:13px}
-.check input{min-width:auto}
-.status{padding:14px;background:#121d2e;border-radius:9px;color:#a9bad0;margin:20px 0}
+.check{display:flex;align-items:center;gap:7px;color:#bbb;font-size:13px}
+.check input{min-width:auto;accent-color:#ff7900}
+.status{padding:14px;background:#171717;border-radius:9px;color:#bbb;margin:20px 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.card{background:#121c2b;border:1px solid #293a52;border-radius:12px;overflow:hidden;min-width:0}
-.card:hover{border-color:#438edb}
-.imagebox{height:155px;background:radial-gradient(ellipse,#243e5e,#111c2c);display:flex;align-items:center;justify-content:center;padding:12px}
+.card{background:#151515;border:1px solid #333;border-radius:12px;overflow:hidden;min-width:0;cursor:pointer;transition:.2s}
+.card:hover{border-color:#ff7900;transform:translateY(-3px)}
+.imagebox{height:155px;background:radial-gradient(ellipse,#38200e,#151515);display:flex;align-items:center;justify-content:center;padding:12px}
 .imagebox img{max-width:100%;max-height:140px;object-fit:contain}
 .details{padding:13px}
 .name{font-size:14px;font-weight:bold;min-height:34px;line-height:1.35}
-.weapon{font-size:12px;color:#8da2bd;margin:5px 0}
+.weapon{font-size:12px;color:#999;margin:5px 0}
 .rarity{font-size:11px;margin:8px 0}
-.price{font-weight:bold;font-size:15px;margin-top:12px}
-.more{display:block;margin:25px auto;background:#237bd5;color:white;border:0;border-radius:8px;padding:13px 25px;font-size:14px;cursor:pointer}
+.price{font-weight:bold;font-size:15px;margin-top:12px;color:#ff7900}
+.more{display:block;margin:25px auto;background:#ff7900;color:#111;border:0;border-radius:8px;padding:13px 25px;font-size:14px;font-weight:bold;cursor:pointer}
 .more:disabled{opacity:.5}
-footer{text-align:center;padding:30px;color:#718198;border-top:1px solid #263449;font-size:12px}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #333;font-size:12px}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal.open{display:flex}
+.modal-panel{width:min(720px,100%);max-height:90vh;overflow:auto;background:#151515;border:1px solid #ff7900;border-radius:16px;position:relative}
+.modal-close{position:sticky;float:right;top:10px;margin:10px;background:#ff7900;color:#111;border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer;z-index:2}
+.modal-content{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px}
+.modal-image{min-height:230px;background:radial-gradient(ellipse,#42240e,#171717);display:flex;align-items:center;justify-content:center;border-radius:12px;padding:15px}
+.modal-image img{max-width:100%;max-height:240px;object-fit:contain}
+.modal-title{font-size:23px;margin:10px 0;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{padding:7px 10px;background:#292019;border:1px solid #754019;border-radius:7px;color:#eee;font-size:12px}
 @media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.imagebox{height:125px}.imagebox img{max-height:110px}.details{padding:10px}.name{font-size:12px}header{padding:15px 5%}nav{width:100%;justify-content:space-between}.hero{padding:42px 5%}main{padding:30px 4%}}
+@media(max-width:650px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.imagebox{height:125px}.imagebox img{max-height:110px}
+.details{padding:10px}.name{font-size:12px}
+header{padding:15px 5%}nav{width:100%;justify-content:space-between}
+.hero{padding:42px 5%}main{padding:30px 4%}
+.modal-content{grid-template-columns:1fr;padding:15px}
+.modal-image{min-height:170px}.modal-image img{max-height:180px}
+}
 </style>
 </head>
 <body>
@@ -105,6 +123,28 @@ footer{text-align:center;padding:30px;color:#718198;border-top:1px solid #263449
   <div class="grid" id="grid"></div>
   <button class="more" id="more" style="display:none">Показать ещё</button>
 
+  <div class="modal" id="itemModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose">Закрыть ✕</button>
+      <div class="modal-content">
+        <div class="modal-image">
+          <img id="modalImage" alt="">
+        </div>
+        <div>
+          <div class="muted" id="modalWeapon"></div>
+          <h2 id="modalTitle" class="modal-title"></h2>
+          <div class="rarity" id="modalRarity"></div>
+          <p class="muted">Доступные варианты износа</p>
+          <div class="chips" id="modalWears"></div>
+          <p class="muted">Особые варианты</p>
+          <div class="chips" id="modalSpecial"></div>
+          <div class="price">Цена не указана</div>
+          <p class="muted">Объявления продавцов пока не подключены.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <section id="about" style="margin-top:55px">
     <h2>О SkinTrade</h2>
     <p class="muted">SkinTrade — независимая торговая площадка для сообщества Counter-Strike 2. Каталог предметов загружается из открытой базы данных CS2. Реальные объявления, покупки и продажи будут подключены на следующих этапах.</p>
@@ -126,6 +166,14 @@ const souvenir=document.getElementById("souvenir");
 const more=document.getElementById("more");
 const categories=document.getElementById("categories");
 
+const itemModal=document.getElementById("itemModal");
+const modalImage=document.getElementById("modalImage");
+const modalWeapon=document.getElementById("modalWeapon");
+const modalTitle=document.getElementById("modalTitle");
+const modalRarity=document.getElementById("modalRarity");
+const modalWears=document.getElementById("modalWears");
+const modalSpecial=document.getElementById("modalSpecial");
+
 let skins=[];
 let selectedCategory="all";
 let visibleCount=40;
@@ -135,9 +183,53 @@ function normalize(value){
   return String(value||"").toLowerCase().trim();
 }
 
+function addChips(container,items){
+  container.innerHTML="";
+  items.forEach(item=>{
+    const chip=document.createElement("span");
+    chip.className="chip";
+    chip.textContent=item;
+    container.appendChild(chip);
+  });
+}
+
+function openDetails(s){
+  modalImage.style.display="block";
+  modalImage.src=s.image||"";
+  modalImage.alt=s.name||"";
+  modalImage.onerror=()=>{modalImage.style.display="none";};
+  modalWeapon.textContent=s.weapon?.name||s.category?.name||"CS2";
+  modalTitle.textContent=s.name||"Название не указано";
+  modalRarity.textContent=s.rarity?.name||"Редкость не указана";
+  modalRarity.style.color=s.rarity?.color||"#ff7900";
+
+  const wears=(s.wears||[]).map(w=>w.name).filter(Boolean);
+  addChips(modalWears,wears.length?wears:["Информация об износе отсутствует"]);
+
+  const special=[];
+  if(s.stattrak)special.push("StatTrak доступен");
+  if(s.souvenir)special.push("Souvenir доступен");
+  addChips(modalSpecial,special.length?special:["Особые варианты не указаны"]);
+
+  itemModal.classList.add("open");
+  itemModal.setAttribute("aria-hidden","false");
+}
+
+function closeDetails(){
+  itemModal.classList.remove("open");
+  itemModal.setAttribute("aria-hidden","true");
+}
+
+document.getElementById("modalClose").addEventListener("click",closeDetails);
+itemModal.addEventListener("click",e=>{
+  if(e.target===itemModal)closeDetails();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeDetails();
+});
+
 function loadCategories(){
   const names=[...new Set(skins.map(s=>s.category?.name).filter(Boolean))].sort();
-
   names.forEach(name=>{
     const button=document.createElement("button");
     button.className="filter";
@@ -163,11 +255,8 @@ function updateCatalog(){
 
   filtered=skins.filter(s=>{
     const searchable=[
-      s.name,
-      s.weapon?.name,
-      s.pattern?.name,
-      s.category?.name,
-      s.rarity?.name
+      s.name,s.weapon?.name,s.pattern?.name,
+      s.category?.name,s.rarity?.name
     ].join(" ").toLowerCase();
 
     if(query&&!searchable.includes(query))return false;
@@ -175,14 +264,13 @@ function updateCatalog(){
     if(stattrak.checked&&!s.stattrak)return false;
     if(souvenir.checked&&!s.souvenir)return false;
     if(selectedWear!=="all"&&!(s.wears||[]).some(w=>w.name===selectedWear))return false;
-
     return true;
   });
 
   if(sort.value==="name"){
     filtered.sort((a,b)=>a.name.localeCompare(b.name));
   }else{
-    filtered.sort((a,b)=>a.rarity?.name.localeCompare(b.rarity?.name));
+    filtered.sort((a,b)=>(a.rarity?.name||"").localeCompare(b.rarity?.name||""));
   }
 
   visibleCount=40;
@@ -196,6 +284,16 @@ function render(){
   shown.forEach(s=>{
     const card=document.createElement("article");
     card.className="card";
+    card.tabIndex=0;
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label","Подробнее: "+s.name);
+    card.addEventListener("click",()=>openDetails(s));
+    card.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){
+        e.preventDefault();
+        openDetails(s);
+      }
+    });
 
     const imagebox=document.createElement("div");
     imagebox.className="imagebox";
@@ -221,7 +319,7 @@ function render(){
     const rarity=document.createElement("div");
     rarity.className="rarity";
     rarity.textContent=s.rarity?.name||"Редкость не указана";
-    rarity.style.color=s.rarity?.color||"#aab8ca";
+    rarity.style.color=s.rarity?.color||"#ff7900";
 
     const price=document.createElement("div");
     price.className="price";
@@ -240,7 +338,6 @@ function render(){
   });
 
   statusBox.textContent=`Найдено предметов: ${filtered.length.toLocaleString("ru-RU")}`;
-
   more.style.display=visibleCount<filtered.length?"block":"none";
 }
 
@@ -248,11 +345,9 @@ async function loadSkins(){
   try{
     statusBox.textContent="Загружаем базу предметов CS2...";
     const response=await fetch(API);
-
     if(!response.ok)throw new Error("Не удалось получить базу предметов");
 
     skins=await response.json();
-
     if(!Array.isArray(skins))throw new Error("Неверный формат базы данных");
 
     loadCategories();
@@ -288,3 +383,12 @@ loadSkins();
 </script>
 </body>
 </html>
+
+    
+
+
+
+
+
+      
+    
