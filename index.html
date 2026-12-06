@@ -1,57 +1,256 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkinTrade — CS2 Marketplace</title>
-  <link rel="stylesheet" href="style.css">
-  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkinTrade — CS2 Marketplace</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d16;color:#f4f6fb;font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #202a3b;background:#0d1320}
+.logo{font-size:27px;font-weight:900;color:#58a6ff;letter-spacing:-1px}
+.logo span{color:white}
+nav{display:flex;gap:28px;color:#aab5c8;font-size:14px}
+nav a:hover{color:#58a6ff}
+.header-right{display:flex;align-items:center;gap:12px}
+.login{background:#19263a;border:1px solid #2c405d;padding:11px 18px;border-radius:9px;font-size:13px}
+.hero{padding:75px 7% 65px;background:radial-gradient(ellipse at 75% 30%,#16365d 0%,#101b2e 30%,#090d16 72%)}
+.hero-inner{max-width:1150px;margin:auto}
+.eyebrow{color:#58a6ff;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.08;max-width:700px;margin:18px 0}
+.hero h1 span{color:#58a6ff}
+.hero p{color:#aab5c8;font-size:17px;line-height:1.6;max-width:540px}
+.hero-button{display:inline-block;margin-top:22px;background:#2585ed;padding:15px 25px;border-radius:9px;font-weight:bold}
+.hero-button:hover{background:#4599f5}
+.stats{display:flex;gap:38px;margin-top:45px;flex-wrap:wrap}
+.stat strong{display:block;font-size:21px}
+.stat small{color:#8290a7}
+main{max-width:1250px;margin:auto;padding:45px 6%}
+.section-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h2{font-size:27px;margin:0 0 8px}
+.subtitle{color:#8794aa;font-size:14px;margin:0}
+.search-row{display:flex;gap:12px;margin:28px 0 22px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;background:#111a29;border:1px solid #29364a;border-radius:9px;padding:14px 16px;color:white;font-size:14px;outline:none}
+.search:focus{border-color:#398ee8}
+select{background:#111a29;border:1px solid #29364a;border-radius:9px;padding:13px;color:#dce5f4;font-size:14px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;margin-bottom:25px}
+.category{white-space:nowrap;border:1px solid #29364a;background:#111a29;color:#aab5c8;padding:10px 16px;border-radius:8px;cursor:pointer}
+.category.active,.category:hover{background:#1b4777;border-color:#368de8;color:white}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.skin{background:#111927;border:1px solid #263449;border-radius:13px;overflow:hidden;transition:.2s}
+.skin:hover{transform:translateY(-4px);border-color:#438edb}
+.art{height:175px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#254a70,#142236 65%,#101827)}
+.art:before{content:"";position:absolute;width:220px;height:90px;border:2px solid #ffffff20;border-radius:50%;transform:rotate(-25deg)}
+.art:after{content:"";position:absolute;width:170px;height:2px;background:#ffffff25;transform:rotate(-25deg)}
+.art .weapon{font-size:37px;font-weight:900;letter-spacing:2px;color:#d6e8ff;text-shadow:0 5px 25px #000;z-index:1}
+.art.red{background:radial-gradient(ellipse at center,#713b42,#2a1b29 70%,#101827)}
+.art.gold{background:radial-gradient(ellipse at center,#76613b,#30291e 70%,#101827)}
+.art.purple{background:radial-gradient(ellipse at center,#563e83,#241d3c 70%,#101827)}
+.art.green{background:radial-gradient(ellipse at center,#35634e,#1b302c 70%,#101827)}
+.art.blue{background:radial-gradient(ellipse at center,#315c85,#182b43 70%,#101827)}
+.art .tag{position:absolute;top:12px;left:12px;background:#0a101ccc;color:#b8d9ff;padding:6px 9px;border-radius:5px;font-size:10px;z-index:2}
+.skin-info{padding:17px}
+.skin-info h3{margin:0 0 7px;font-size:16px}
+.condition{color:#8492a8;font-size:12px}
+.skin-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:19px}
+.price{font-size:20px;font-weight:bold}
+.buy{border:0;background:#247fe0;color:white;padding:10px 13px;border-radius:7px;font-weight:bold;cursor:pointer}
+.buy:hover{background:#4599f5}
+.empty{display:none;color:#9aa8bd;padding:35px;text-align:center;grid-column:1/-1}
+.info{margin-top:55px;padding:30px;background:#111927;border:1px solid #263449;border-radius:13px}
+.info h2{font-size:22px}
+.info p{color:#9ba8bb;line-height:1.7;font-size:14px}
+footer{border-top:1px solid #202a3b;padding:28px 6%;color:#748198;text-align:center;font-size:12px}
+@media(max-width:800px){.skins{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:13px}}
+@media(max-width:560px){
+ header{height:auto;min-height:68px;padding:15px 5%;flex-wrap:wrap;gap:13px}
+ .logo{font-size:24px}
+ nav{order:3;width:100%;justify-content:space-between;font-size:12px;padding-top:8px}
+ .login{padding:9px 12px}
+ .hero{padding:55px 6% 45px}
+ .hero p{font-size:15px}
+ .stats{gap:22px;margin-top:32px}
+ main{padding:35px 5%}
+ .skins{grid-template-columns:1fr 1fr;gap:10px}
+ .art{height:125px}
+ .art .weapon{font-size:25px}
+ .skin-info{padding:12px}
+ .skin-info h3{font-size:13px}
+ .price{font-size:16px}
+ .buy{padding:9px;font-size:11px}
+ .skin-bottom{gap:5px;flex-wrap:wrap}
+ h2{font-size:23px}
+}
+</style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">SkinTrade</div>
+  <a class="logo" href="#">Skin<span>Trade</span></a>
   <nav>
     <a href="#">Главная</a>
-    <a href="#">Каталог</a>
-    <a href="#">Продать</a>
-    <a href="#">Войти</a>
+    <a href="#catalog">Каталог</a>
+    <a href="#about">О площадке</a>
   </nav>
+  <div class="header-right">
+    <a class="login" href="#" onclick="demo();return false;">Войти</a>
+  </div>
 </header>
 
 <section class="hero">
-  <h1>Торговая площадка CS2</h1>
-  <p>Покупай и продавай скины напрямую у других игроков.</p>
-  <a href="#catalog" class="button">Смотреть каталог</a>
-</section>
-
-<section class="section" id="catalog">
-  <h2>Популярные скины</h2>
-
-  <div class="skins">
-    <div class="skin">
-      <h3>AK-47 | Redline</h3>
-      <p>Field-Tested</p>
-      <div class="price">1 500 ₽</div>
-    </div>
-
-    <div class="skin">
-      <h3>AWP | Asiimov</h3>
-      <p>Field-Tested</p>
-      <div class="price">8 500 ₽</div>
-    </div>
-
-    <div class="skin">
-      <h3>Karambit | Doppler</h3>
-      <p>Factory New</p>
-      <div class="price">45 000 ₽</div>
+  <div class="hero-inner">
+    <div class="eyebrow">CS2 COMMUNITY MARKETPLACE</div>
+    <h1>Твой инвентарь.<br><span>Твои правила.</span></h1>
+    <p>Покупай и продавай скины Counter-Strike 2. Находи интересные предложения и следи за рынком в одном месте.</p>
+    <a class="hero-button" href="#catalog">Перейти в каталог →</a>
+    <div class="stats">
+      <div class="stat"><strong>CS2</strong><small>Мир скинов</small></div>
+      <div class="stat"><strong>₽ RUB</strong><small>Цены в рублях</small></div>
+      <div class="stat"><strong>24/7</strong><small>Каталог доступен всегда</small></div>
     </div>
   </div>
 </section>
 
+<main id="catalog">
+  <div class="section-top">
+    <div>
+      <h2>Популярные скины</h2>
+      <p class="subtitle">Выбирай предметы для своего инвентаря</p>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <input class="search" id="search" type="search" placeholder="Поиск скина, например AK-47...">
+    <select id="sort">
+      <option value="default">Сначала популярные</option>
+      <option value="cheap">Сначала дешевле</option>
+      <option value="expensive">Сначала дороже</option>
+    </select>
+  </div>
+
+  <div class="categories">
+    <button class="category active" data-filter="all">Все предметы</button>
+    <button class="category" data-filter="rifle">Винтовки</button>
+    <button class="category" data-filter="pistol">Пистолеты</button>
+    <button class="category" data-filter="knife">Ножи</button>
+    <button class="category" data-filter="gloves">Перчатки</button>
+  </div>
+
+  <div class="skins" id="skins">
+
+    <article class="skin" data-category="rifle" data-name="AK-47 Redline" data-price="1500">
+      <div class="art red"><span class="tag">ПОПУЛЯРНОЕ</span><span class="weapon">AK-47</span></div>
+      <div class="skin-info">
+        <h3>AK-47 | Redline</h3>
+        <div class="condition">Field-Tested</div>
+        <div class="skin-bottom"><span class="price">1 500 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
+      </div>
+    </article>
+
+    <article class="skin" data-category="rifle" data-name="AWP Asiimov" data-price="8500">
+      <div class="art"><span class="tag">ХИТ</span><span class="weapon">AWP</span></div>
+      <div class="skin-info">
+        <h3>AWP | Asiimov</h3>
+        <div class="condition">Field-Tested</div>
+        <div class="skin-bottom"><span class="price">8 500 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
+      </div>
+    </article>
+
+    <article class="skin" data-category="knife" data-name="Karambit Doppler" data-price="45000">
+      <div class="art purple"><span class="tag">РЕДКИЙ</span><span class="weapon">KARAMBIT</span></div>
+      <div class="skin-info">
+        <h3>Karambit | Doppler</h3>
+        <div class="condition">Factory New</div>
+        <div class="skin-bottom"><span class="price">45 000 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
+      </div>
+    </article>
+
+    <article class="skin" data-category="pistol" data-name="Glock Fade" data-price="12000">
+      <div class="art gold"><span class="weapon">GLOCK-18</span></div>
+      <div class="skin-info">
+        <h3>Glock-18 | Fade</h3>
+        <div class="condition">Factory New</div>
+        <div class="skin-bottom"><span class="price">12 000 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
+      </div>
+    </article>
+
+    <article class="skin" data-category="rifle" data-name="M4A1-S Printstream" data-price="9800">
+      <div class="art blue"><span class="weapon">M4A1-S</span></div>
+      <div class="skin-info">
+        <h3>M4A1-S | Printstream</h3>
+        <div class="condition">Minimal Wear</div>
+        <div class="skin-bottom"><span class="price">9 800 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
+      </div>
+    </article>
+
+    <article class="skin" data-category="gloves" data-name="Sport Gloves Vice" data-price="52000">
+      <div class="art purple"><span class="weapon">GLOVES</span></div>
+      <div class="skin-info">
+        <h3>Sport Gloves | Vice</h3>
+        <div class="condition">Field-Tested</div>
+        <div class="skin-bottom"><span class="price">52 000 ₽</span><button class="buy" onclick="demo()">Купить</button></div>
+      </div>
+    </article>
+
+  </div>
+  <div class="empty" id="empty">Ничего не найдено. Попробуй изменить запрос.</div>
+
+  <section class="info" id="about">
+    <h2>Добро пожаловать в SkinTrade</h2>
+    <p>SkinTrade — концепция торговой площадки для сообщества Counter-Strike 2. Здесь игроки смогут находить предметы, сравнивать предложения и торговать с другими пользователями. Мы работаем над развитием проекта.</p>
+  </section>
+</main>
+
 <footer>
-  SkinTrade © 2026
+  SkinTrade © 2026 · Независимый проект сообщества CS2
 </footer>
+
+<script>
+const search=document.getElementById('search');
+const sort=document.getElementById('sort');
+const grid=document.getElementById('skins');
+const empty=document.getElementById('empty');
+let activeFilter='all';
+
+function updateCatalog(){
+  const query=search.value.toLowerCase().trim();
+  const cards=Array.from(grid.querySelectorAll('.skin'));
+
+  cards.forEach(card=>{
+    const matchesName=card.dataset.name.toLowerCase().includes(query);
+    const matchesCategory=activeFilter==='all'||card.dataset.category===activeFilter;
+    card.style.display=matchesName&&matchesCategory?'':'none';
+  });
+
+  const visible=cards.filter(card=>card.style.display!=='none');
+  visible.sort((a,b)=>{
+    if(sort.value==='cheap') return Number(a.dataset.price)-Number(b.dataset.price);
+    if(sort.value==='expensive') return Number(b.dataset.price)-Number(a.dataset.price);
+    return 0;
+  });
+  visible.forEach(card=>grid.appendChild(card));
+  empty.style.display=visible.length?'none':'block';
+}
+
+search.addEventListener('input',updateCatalog);
+sort.addEventListener('change',updateCatalog);
+
+document.querySelectorAll('.category').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.category').forEach(item=>item.classList.remove('active'));
+    button.classList.add('active');
+    activeFilter=button.dataset.filter;
+    updateCatalog();
+  });
+});
+
+function demo(){
+  alert('Это демонстрационная версия SkinTrade. Покупки и вход пока не подключены.');
+}
+</script>
 
 </body>
 </html>
