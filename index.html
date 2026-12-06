@@ -1,1 +1,144 @@
-index.html.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinTrade — CS2 Marketplace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b0d12;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #252a35;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      color: #55aaff;
+    }
+
+    nav a {
+      color: #ddd;
+      text-decoration: none;
+      margin-left: 22px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 100px 20px;
+    }
+
+    .hero h1 {
+      font-size: 48px;
+    }
+
+    .hero p {
+      color: #a4aaba;
+      font-size: 18px;
+    }
+
+    .button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 15px 30px;
+      background: #2585ed;
+      color: white;
+      text-decoration: none;
+      border-radius: 9px;
+    }
+
+    .section {
+      padding: 30px 7%;
+    }
+
+    .skins {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .skin {
+      background: #171b25;
+      padding: 25px;
+      border-radius: 14px;
+      border: 1px solid #292f3c;
+    }
+
+    .skin h3 {
+      color: #67b4ff;
+    }
+
+    .price {
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 35px;
+      color: #858b99;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SkinTrade</div>
+  <nav>
+    <a href="#">Главная</a>
+    <a href="#">Каталог</a>
+    <a href="#">Продать</a>
+    <a href="#">Войти</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Торговая площадка CS2</h1>
+  <p>Покупай и продавай скины напрямую у других игроков.</p>
+  <a href="#catalog" class="button">Смотреть каталог</a>
+</section>
+
+<section class="section" id="catalog">
+  <h2>Популярные скины</h2>
+
+  <div class="skins">
+    <div class="skin">
+      <h3>AK-47 | Redline</h3>
+      <p>Field-Tested</p>
+      <div class="price">1 500 ₽</div>
+    </div>
+
+    <div class="skin">
+      <h3>AWP | Asiimov</h3>
+      <p>Field-Tested</p>
+      <div class="price">8 500 ₽</div>
+    </div>
+
+    <div class="skin">
+      <h3>Karambit | Doppler</h3>
+      <p>Factory New</p>
+      <div class="price">45 000 ₽</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  SkinTrade © 2026
+</footer>
+
+</body>
+</html>
