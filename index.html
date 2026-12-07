@@ -69,6 +69,7 @@ button{cursor:pointer}
 #priceChart{width:100%;height:100%;display:block}
 .history-status{font-size:13px;color:#aaa;line-height:1.5}
 .history-price{font-size:22px;color:#ff7900;font-weight:bold;margin:10px 0}
+.history-retry{background:#ff7900;color:#111;border:0;border-radius:7px;padding:9px 13px;margin-top:10px;font-weight:bold}
 footer{text-align:center;padding:28px;color:#777;border-top:1px solid #333;font-size:12px}
 @media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){
@@ -177,7 +178,8 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
    <div class="chart-wrap">
     <canvas id="priceChart"></canvas>
    </div>
-   <p class="history-status" id="historyStatus">Выбери предмет и период для загрузки истории цен.</p>
+   <p class="history-status" id="historyStatus">Выбери предмет для загрузки истории цен.</p>
+   <button class="history-retry" id="historyRetry" style="display:none">Повторить загрузку</button>
   </section>
  </div>
 </div>
@@ -209,11 +211,11 @@ const offers=document.getElementById("offers");
 const historyWear=document.getElementById("historyWear");
 const historyStatus=document.getElementById("historyStatus");
 const historyPrice=document.getElementById("historyPrice");
+const historyRetry=document.getElementById("historyRetry");
 const chart=document.getElementById("priceChart");
 const ctx=chart.getContext("2d");
 
 let skins=[];
-let englishSkins=[];
 let englishById=new Map();
 let selectedCategory="all";
 let visibleCount=40;
@@ -547,6 +549,9 @@ function getHistoryItemName(){
  if(!english||!english.name)return null;
 
  const selectedWear=historyWear.value;
+
+ // Название для Steam Community Market:
+ // английское имя предмета + точное название износа.
  return selectedWear
   ? english.name+" ("+selectedWear+")"
   : english.name;
@@ -558,13 +563,14 @@ async function loadHistory(){
  const requestId=++historyRequest;
  const itemName=getHistoryItemName();
 
+ historyRetry.style.display="none";
  historyPrice.textContent="";
  drawEmptyChart("Загружаем историю...");
  historyStatus.textContent="Получаем исторические цены Steam...";
 
  if(!itemName){
-  historyStatus.textContent="Не удалось сопоставить английское название предмета для запроса истории.";
-  drawEmptyChart("История недоступна");
+  historyStatus.textContent="Не найдено английское название предмета. Проверь английский каталог.";
+  drawEmptyChart("Название не найдено");
   return;
  }
 
@@ -583,24 +589,34 @@ async function loadHistory(){
  try{
   const response=await fetch(HISTORY_API,{
    method:"POST",
-   headers:{"Content-Type":"application/json"},
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"application/json"
+   },
    body:JSON.stringify(body)
   });
 
-  if(!response.ok){
-   throw new Error("Сервис истории вернул ошибку "+response.status);
-  }
-
-  const result=await response.json();
+  const responseText=await response.text();
 
   if(requestId!==historyRequest)return;
+
+  let result;
+  try{
+   result=JSON.parse(responseText);
+  }catch(e){
+   throw new Error("Сервис вернул ответ, который не удалось прочитать.");
+  }
+
+  if(!response.ok){
+   throw new Error(result.error||("Ошибка сервера: "+response.status));
+  }
 
   const points=(result.data||[])
    .filter(p=>Number.isFinite(Number(p.price))&&p.timestamp)
    .sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
 
   if(!points.length){
-   historyStatus.textContent="Для этого предмета за выбранный период история цен не найдена.";
+   historyStatus.textContent="Steam не нашёл историю для этого предмета и износа. Попробуй другой износ.";
    drawEmptyChart("Исторических данных нет");
    return;
   }
@@ -614,9 +630,10 @@ async function loadHistory(){
  }catch(error){
   if(requestId!==historyRequest)return;
 
-  historyStatus.textContent="Не удалось загрузить историю Steam. Попробуй ещё раз позже.";
+  historyStatus.textContent="Ошибка загрузки: "+(error.message||"Неизвестная ошибка");
   drawEmptyChart("Не удалось загрузить данные");
-  console.error(error);
+  historyRetry.style.display="inline-block";
+  console.error("SkinTrade history error:",error);
  }
 }
 
@@ -630,34 +647,38 @@ document.querySelectorAll(".history-controls button").forEach(button=>{
 });
 
 historyWear.addEventListener("change",loadHistory);
+historyRetry.addEventListener("click",loadHistory);
 
 async function loadSkins(){
  try{
-  statusBox.textContent="Загружаем русский каталог CS2...";
+  statusBox.textContent="Загружаем русский и английский каталоги CS2...";
 
   const [ruResponse,enResponse]=await Promise.all([
    fetch(API_RU),
    fetch(API_EN)
   ]);
 
-  if(!ruResponse.ok)throw new Error("Ошибка загрузки русского каталога");
-  if(!enResponse.ok)throw new Error("Ошибка загрузки английского каталога");
+  if(!ruResponse.ok)throw new Error("Ошибка загрузки русского каталога: "+ruResponse.status);
+  if(!enResponse.ok)throw new Error("Ошибка загрузки английского каталога: "+enResponse.status);
 
-  skins=await ruResponse.json();
-  englishSkins=await enResponse.json();
+  const [ruData,enData]=await Promise.all([
+   ruResponse.json(),
+   enResponse.json()
+  ]);
 
-  if(!Array.isArray(skins)||!Array.isArray(englishSkins)){
+  if(!Array.isArray(ruData)||!Array.isArray(enData)){
    throw new Error("Неверный формат базы");
   }
 
-  englishById=new Map(englishSkins.map(s=>[s.id,s]));
+  skins=ruData;
+  englishById=new Map(enData.map(s=>[s.id,s]));
 
   loadCategories();
   updateCatalog();
 
  }catch(error){
   console.error(error);
-  statusBox.textContent="Не удалось загрузить каталог. Проверь интернет и попробуй ещё раз.";
+  statusBox.textContent="Не удалось загрузить каталог: "+error.message;
 
   const retry=document.createElement("button");
   retry.className="more";
@@ -685,7 +706,7 @@ more.addEventListener("click",()=>{
 });
 
 window.addEventListener("resize",()=>{
- if(currentSkin)loadHistory();
+ if(currentSkin)drawEmptyChart("Измени размер окна для обновления графика");
 });
 
 loadSkins();
