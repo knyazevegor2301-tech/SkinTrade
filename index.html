@@ -389,15 +389,31 @@ function drawHistory(points){
 /* Берём английское имя из английского каталога.
    Если каталог содержит только базовое имя, добавляем износ. */
 function getMarketName(s){
-  const base=s.market_hash_name||s.name_original||s.name||null;
-  if(!base)return null;
-  if(/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/.test(base))return base;
-  const selectedWear=(wear.value!=="all")
-    ?(s.wears||[]).find(w=>w.name===wear.value)
-    :null;
-  const defaultWear=(s.wears||[]).find(w=>w.name==="Field-Tested")||(s.wears||[])[0];
-  const chosen=selectedWear||defaultWear;
-  return chosen?base+" ("+chosen.name+")":base;
+  const base =
+    s.market_hash_name ||
+    s.name_original ||
+    s.name ||
+    null;
+
+  if(!base) return null;
+
+  if(/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/.test(base)){
+    return base;
+  }
+
+  const wears = s.wears || [];
+
+  const selectedWear = wears.find(w =>
+    w.name === wear.value
+  );
+
+  const defaultWear =
+    wears.find(w => w.name === "Factory New") ||
+    wears[0];
+
+  const chosen = selectedWear || defaultWear;
+
+  return chosen ? base + " (" + chosen.name + ")" : base;
 }function normalizeHistoryPoints(raw){
   if(!Array.isArray(raw))return [];
   return raw.map(p=>{
