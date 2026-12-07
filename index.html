@@ -52,9 +52,10 @@ input{flex:1;min-width:170px}select{max-width:100%}button{cursor:pointer}
 .period.active{background:#ff7900;color:#111;border-color:#ff7900}
 .chart-wrap{height:230px;position:relative;width:100%}
 #historyChart{width:100%;height:100%;display:block}
-.history-status{font-size:13px;color:#aaa;min-height:20px;margin:8px 0}
+.history-status{font-size:13px;color:#aaa;min-height:20px;margin:8px 0;overflow-wrap:anywhere}
 .history-summary{display:flex;gap:18px;flex-wrap:wrap;color:#ccc;font-size:13px}
 .history-summary strong{color:#ff9a42}
+.history-debug{font-size:12px;color:#888;line-height:1.5;overflow-wrap:anywhere;border-top:1px solid #292929;padding-top:8px;margin-top:8px}
 footer{text-align:center;padding:28px;color:#777;border-top:1px solid #333;font-size:12px}
 @media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){
@@ -69,17 +70,16 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
 }
 </style>
 </head>
-<body><header>
+<body>
+<header>
   <div class="logo">Skin<span>Trade</span></div>
   <nav><a href="#">Главная</a><a href="#catalog">Каталог</a><a href="#about">О площадке</a></nav>
 </header>
-
 <section class="hero">
   <div class="muted">ТОРГОВАЯ ПЛОЩАДКА COUNTER-STRIKE 2</div>
   <h1>Твой инвентарь.<br><span>Твои правила.</span></h1>
   <p>Находи любимые скины, сравнивай предложения и изучай историю цен Steam.</p>
 </section>
-
 <main id="catalog">
   <h2>Каталог скинов</h2>
   <p class="muted">Оружие, ножи, перчатки и другие предметы CS2</p>
@@ -108,7 +108,6 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
     <p class="muted">SkinTrade — независимый проект сообщества CS2. Каталог использует открытую базу данных предметов. Представленные ниже тестовые объявления не являются реальными предложениями продавцов.</p>
   </section>
 </main>
-
 <div class="modal" id="itemModal" aria-hidden="true">
   <div class="modal-panel" role="dialog" aria-modal="true">
     <button class="modal-close" id="modalClose">Закрыть ✕</button>
@@ -124,7 +123,6 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
         <div class="chips" id="modalSpecial"></div>
       </div>
     </div>
-
     <section class="history">
       <div class="history-head"><h2>История цены Steam</h2><span class="demo">Исторические данные, USD</span></div>
       <div class="periods">
@@ -136,18 +134,18 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
       <div class="history-summary" id="historySummary"></div>
       <div class="chart-wrap"><canvas id="historyChart"></canvas></div>
       <div class="history-status" id="historyStatus">Выбери скин, чтобы загрузить историю цены.</div>
+      <div class="history-debug" id="historyDebug"></div>
     </section>
-
     <h2 style="margin-top:20px">Предложения продавцов</h2>
     <p class="demo">Демонстрационные предложения — покупка пока не производится</p>
     <div id="offers"></div>
   </div>
 </div>
-<footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer>
-
-<script>"use strict";
+<footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer><script>
+"use strict";
 
 const API="https://raw.githubusercontent.com/skintrade-cs2/CSGO-API/main/public/api/ru/skins.json";
+const EN_API="https://raw.githubusercontent.com/skintrade-cs2/CSGO-API/main/public/api/en/skins.json";
 const HISTORY_API="https://skintrade-history.knyazev-egor23-01.workers.dev";
 
 const grid=document.getElementById("grid");
@@ -169,6 +167,7 @@ const modalSpecial=document.getElementById("modalSpecial");
 const offers=document.getElementById("offers");
 const historyStatus=document.getElementById("historyStatus");
 const historySummary=document.getElementById("historySummary");
+const historyDebug=document.getElementById("historyDebug");
 const historyCanvas=document.getElementById("historyChart");
 const ctx=historyCanvas.getContext("2d");
 
@@ -178,7 +177,6 @@ let visibleCount=40;
 let filtered=[];
 let currentSkin=null;
 let historyRequestId=0;
-let selectedDays=30;
 
 const wearNames={
   "Factory New":"Прямо с завода",
@@ -203,9 +201,9 @@ function addChips(container,items){
 function demoOffers(s){
   offers.innerHTML="";
   const seed=[...String(s.name||"CS2")].reduce((a,c)=>a+c.charCodeAt(0),0);
-  const prices=[129,249,399,599,899].map((p,i)=>p+(seed%83)+i*17);
+  const prices=[129,249,399].map((p,i)=>p+(seed%83)+i*17);
   const sellers=["ShadowFox","OrangeWolf","CS_Trader"];
-  const floats=["0.0342","0.1265","0.2471","0.3812","0.6124"];
+  const floats=["0.0342","0.1265","0.2471"];
   for(let i=0;i<3;i++){
     const box=document.createElement("div");
     box.className="offer";
@@ -247,7 +245,6 @@ function openDetails(s){
   demoOffers(s);
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
-  selectedDays=30;
   document.querySelectorAll(".period").forEach(b=>b.classList.toggle("active",Number(b.dataset.days)===30));
   loadHistory(s,30);
 }
@@ -337,7 +334,9 @@ function render(){
   });
   statusBox.textContent="Найдено предметов: "+filtered.length.toLocaleString("ru-RU");
   more.style.display=visibleCount<filtered.length?"block":"none";
-}function clearChart(){
+}
+
+function clearChart(){
   const rect=historyCanvas.getBoundingClientRect();
   const dpr=window.devicePixelRatio||1;
   historyCanvas.width=Math.max(1,Math.floor(rect.width*dpr));
@@ -359,7 +358,6 @@ function drawHistory(points){
   min=Math.max(0,min-extra);max+=extra;
   const x=i=>pad.l+(i/Math.max(1,points.length-1))*(w-pad.l-pad.r);
   const y=v=>pad.t+(max-v)/(max-min)*(h-pad.t-pad.b);
-
   ctx.font="11px Arial";
   ctx.strokeStyle="#33271e";
   ctx.fillStyle="#aaa";
@@ -381,45 +379,50 @@ function drawHistory(points){
   points.forEach((p,i)=>{const xx=x(i),yy=y(Number(p.price));if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy)});
   ctx.strokeStyle="#ff7900";ctx.lineWidth=2.5;ctx.stroke();
   [0,Math.floor((points.length-1)/2),points.length-1].forEach(i=>{
-    const d=new Date(points[i].timestamp);
-    const label=d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
+    const raw=points[i].timestamp;
+    const d=new Date(typeof raw==="number"&&raw<1e12?raw*1000:raw);
+    const label=isNaN(d.getTime())?"":d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
     ctx.fillStyle="#aaa";ctx.fillText(label,Math.max(pad.l,Math.min(w-pad.r-36,x(i)-16)),h-8);
   });
 }
 
-
+/* Берём английское имя из английского каталога.
+   Если каталог содержит только базовое имя, добавляем износ. */
 function getMarketName(s){
-  const base =
-    s.market_hash_name ||
-    s.name_original ||
-    s.name ||
-    null;
-
-  if(!base) return null;
-
-  if(/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/.test(base)){
-    return base;
-  }
-
-  const wears = s.wears || [];
-  const wear =
-    wears.find(w=>w.name==="Field-Tested") ||
-    wears[0];
-
-  if(!wear) return base;
-
-  return base + " (" + wear.name + ")";
+  const base=s.market_hash_name||s.name_original||s.name||null;
+  if(!base)return null;
+  if(/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/.test(base))return base;
+  const selectedWear=(wear.value!=="all")
+    ?(s.wears||[]).find(w=>w.name===wear.value)
+    :null;
+  const defaultWear=(s.wears||[]).find(w=>w.name==="Field-Tested")||(s.wears||[])[0];
+  const chosen=selectedWear||defaultWear;
+  return chosen?base+" ("+chosen.name+")":base;
+}function normalizeHistoryPoints(raw){
+  if(!Array.isArray(raw))return [];
+  return raw.map(p=>{
+    if(!p)return null;
+    const price=Number(p.price??p.value??p.median_price);
+    const rawTime=p.timestamp??p.time??p.date??p.created_at;
+    let timestamp=rawTime;
+    if(typeof rawTime==="number"&&rawTime<1e12)timestamp=rawTime*1000;
+    if(!Number.isFinite(price)||rawTime===undefined||rawTime===null)return null;
+    const date=new Date(timestamp);
+    if(isNaN(date.getTime()))return null;
+    return {price,timestamp:date.getTime()};
+  }).filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
 }
+
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
-  selectedDays=days;
   historyStatus.textContent="Загружаем историю цен Steam...";
   historySummary.innerHTML="";
+  historyDebug.textContent="";
   clearChart();
 
   const itemName=getMarketName(s);
   if(!itemName){
-    historyStatus.textContent="Для этого предмета в каталоге не найдено английское Steam market_hash_name.";
+    historyStatus.textContent="Для этого предмета не удалось определить английское название Steam.";
     return;
   }
 
@@ -434,36 +437,56 @@ async function loadHistory(s,days){
     to:to.toISOString().slice(0,10)
   };
 
+  historyDebug.textContent="Запрошенный Steam market_hash_name: "+itemName;
+
   try{
     const response=await fetch(HISTORY_API,{
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify(body)
     });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok){
-      const detail=result.error||result.message||("HTTP "+response.status);
-      throw new Error(detail);
-    }
+    const responseText=await response.text();
+    let result={};
+    try{result=responseText?JSON.parse(responseText):{}}
+    catch(parseError){throw new Error("Сервер вернул не JSON. HTTP "+response.status+". Ответ: "+responseText.slice(0,250))}
     if(requestId!==historyRequestId)return;
-    const points=Array.isArray(result.data)?result.data:[];
-    const valid=points.filter(p=>p&&Number.isFinite(Number(p.price))&&p.timestamp);
-    if(!valid.length){
-      historyStatus.textContent="Для этого предмета пока нет сохранённых данных Steam за выбранный период.";
+
+    historyDebug.textContent=
+      "Название: "+itemName+
+      " · Период: "+body.from+" — "+body.to+
+      " · HTTP: "+response.status+
+      (result.error?" · Ответ сервера: "+result.error:"");
+
+    if(!response.ok){
+      throw new Error(result.error||result.message||("HTTP "+response.status));
+    }
+
+    const rawPoints=Array.isArray(result.data)?result.data:
+      Array.isArray(result.history)?result.history:
+      Array.isArray(result.points)?result.points:[];
+    const points=normalizeHistoryPoints(rawPoints);
+
+    if(!points.length){
+      const keys=Object.keys(result||{}).join(", ")||"нет полей";
+      historyStatus.textContent="Сервер ответил, но не прислал точки истории цен за этот период.";
+      historyDebug.textContent+=" · Поля ответа: "+keys+
+        (result.message?" · Сообщение: "+result.message:"");
       return;
     }
-    drawHistory(valid);
-    const first=Number(valid[0].price);
-    const last=Number(valid[valid.length-1].price);
+
+    drawHistory(points);
+    const first=points[0].price;
+    const last=points[points.length-1].price;
     const change=first?((last-first)/first*100):0;
     historySummary.innerHTML=
       '<span>Последняя цена: <strong>$'+last.toFixed(2)+'</strong></span>'+
       '<span>Изменение: <strong style="color:'+(change>=0?'#62c98a':'#ff7777')+'">'+(change>=0?'+':'')+change.toFixed(2)+'%</strong></span>'+
-      '<span>Точек: <strong>'+valid.length+'</strong></span>';
-    historyStatus.textContent="Источник: OpenSkin · Steam · Данные истории, а не текущая цена объявления.";
+      '<span>Точек: <strong>'+points.length+'</strong></span>';
+    historyStatus.textContent="Источник: OpenSkin · Steam · Исторические данные, не текущая цена объявления.";
   }catch(error){
     if(requestId!==historyRequestId)return;
-    historyStatus.textContent="Не удалось загрузить историю: "+(error.message||"ошибка сети")+". Попробуй ещё раз позже.";
+    historyStatus.textContent="Не удалось загрузить историю: "+(error.message||"ошибка сети");
+    historyDebug.textContent+=" · Проверь доступность Cloudflare Worker и ответ OpenSkin.";
   }
 }
 
@@ -476,52 +499,34 @@ document.querySelectorAll(".period").forEach(button=>{
   });
 });
 
-
 async function loadSkins(){
   try{
     statusBox.textContent="Загружаем каталог CS2...";
-
-    const EN_API=API.replace("/ru/","/en/");
-
-    const [ruResponse,enResponse]=await Promise.all([
-      fetch(API),
-      fetch(EN_API)
-    ]);
-
-    if(!ruResponse.ok) throw new Error("Ошибка русского каталога");
-    if(!enResponse.ok) throw new Error("Ошибка английского каталога");
-
+    const [ruResponse,enResponse]=await Promise.all([fetch(API),fetch(EN_API)]);
+    if(!ruResponse.ok)throw new Error("Ошибка русского каталога: HTTP "+ruResponse.status);
+    if(!enResponse.ok)throw new Error("Ошибка английского каталога: HTTP "+enResponse.status);
     skins=await ruResponse.json();
     const englishSkins=await enResponse.json();
-
-    if(!Array.isArray(skins)) throw new Error("Неверный формат русского каталога");
-    if(!Array.isArray(englishSkins)) throw new Error("Неверный формат английского каталога");
-
-    const englishById=new Map(
-      englishSkins.map(item=>[item.id,item])
-    );
-
+    if(!Array.isArray(skins))throw new Error("Неверный формат русского каталога");
+    if(!Array.isArray(englishSkins))throw new Error("Неверный формат английского каталога");
+    const englishById=new Map(englishSkins.map(item=>[item.id,item]));
     skins=skins.map(item=>{
       const english=englishById.get(item.id);
-
       return {
         ...item,
         market_hash_name:
-          item.market_hash_name ||
-          english?.market_hash_name ||
-          english?.name_original ||
-          english?.name ||
+          item.market_hash_name||
+          english?.market_hash_name||
+          english?.name_original||
+          english?.name||
           null
       };
     });
-
     loadCategories();
     updateCatalog();
-
   }catch(error){
     console.error(error);
-    statusBox.textContent="Не удалось загрузить каталог. Проверь интернет и попробуй ещё раз.";
-
+    statusBox.textContent="Не удалось загрузить каталог: "+(error.message||"ошибка сети");
     const retry=document.createElement("button");
     retry.className="more";
     retry.textContent="Повторить загрузку";
@@ -529,7 +534,6 @@ async function loadSkins(){
     grid.appendChild(retry);
   }
 }
-
 
 search.addEventListener("input",updateCatalog);
 sort.addEventListener("change",updateCatalog);
@@ -542,7 +546,7 @@ categories.querySelector('[data-category="all"]').addEventListener("click",e=>{
   updateCatalog();
 });
 more.addEventListener("click",()=>{visibleCount+=40;render()});
-window.addEventListener("resize",()=>{if(modal.classList.contains("open")&&currentSkin)loadHistory(currentSkin,selectedDays)});
+
 loadSkins();
 </script>
 </body>
