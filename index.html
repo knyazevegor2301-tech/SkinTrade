@@ -824,11 +824,7 @@ async function loadHistory(s,days){
 
   return;
 }
-      historyStatus.textContent="Сервер ответил, но не прислал точки истории цен за этот период.";
-      historyDebug.textContent+=" · Поля ответа: "+keys+
-        (result.message?" · Сообщение: "+result.message:"");
-      return;
-    }
+      
 
     
 currentHistoryPoints = points;
