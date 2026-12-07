@@ -798,7 +798,15 @@ async function loadHistory(s,days){
     const points=normalizeHistoryPoints(rawPoints);
 
     if(!points.length){
-      const keys=Object.keys(result||{}).join(", ")||"нет полей";
+  historyStatus.textContent =
+    "Получен ответ сервера, проверяем формат данных.";
+
+  historyDebug.textContent +=
+    " · Содержимое data: " +
+    JSON.stringify(result.data).slice(0,1500);
+
+  return;
+}
       historyStatus.textContent="Сервер ответил, но не прислал точки истории цен за этот период.";
       historyDebug.textContent+=" · Поля ответа: "+keys+
         (result.message?" · Сообщение: "+result.message:"");
