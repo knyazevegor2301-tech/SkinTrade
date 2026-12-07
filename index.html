@@ -5,32 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkinTrade — торговая площадка CS2</title>
 <
+
 .currency-switch{
   display:flex;
-  gap:7px;
   align-items:center;
+  gap:4px;
+  padding:4px;
+  background:#101a2b;
+  border:1px solid #293950;
+  border-radius:11px;
 }
 
 .currency-btn{
-  border:1px solid #55402e;
-  background:#172235;
-  color:#c8d0dc;
-  padding:8px 12px;
-  border-radius:9px;
+  appearance:none;
+  -webkit-appearance:none;
+  border:1px solid transparent;
+  background:transparent;
+  color:#aebbd0;
+  padding:9px 13px;
+  border-radius:8px;
   font-size:12px;
   font-weight:700;
   cursor:pointer;
+  transition:all .2s ease;
 }
 
 .currency-btn.active{
   background:#ff7900;
   border-color:#ff7900;
-  color:#fff;
+  color:#ffffff;
+  box-shadow:0 2px 8px rgba(255,121,0,.25);
 }
 
 .currency-btn:active{
   transform:scale(.97);
 }
+
+.currency-btn:focus-visible{
+  outline:2px solid #ff7900;
+  outline-offset:2px;
+}
+
 
 .chart-point-info{
   margin-top:10px;
