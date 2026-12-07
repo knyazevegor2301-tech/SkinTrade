@@ -390,8 +390,8 @@ function drawHistory(points){
 
 function getMarketName(s){
   const base =
-    s.name_original ||
     s.market_hash_name ||
+    s.name_original ||
     s.name ||
     null;
 
@@ -402,13 +402,14 @@ function getMarketName(s){
   }
 
   const wears = s.wears || [];
-  const wear = wears.find(w=>w.name==="Field-Tested") || wears[0];
+  const wear =
+    wears.find(w=>w.name==="Field-Tested") ||
+    wears[0];
 
   if(!wear) return base;
 
   return base + " (" + wear.name + ")";
 }
-
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
   selectedDays=days;
