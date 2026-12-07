@@ -457,17 +457,52 @@ document.querySelectorAll(".period").forEach(button=>{
   });
 });
 
+
 async function loadSkins(){
   try{
     statusBox.textContent="Загружаем каталог CS2...";
-    const response=await fetch(API);
-    if(!response.ok)throw new Error("HTTP "+response.status);
-    skins=await response.json();
-    if(!Array.isArray(skins))throw new Error("Неверный формат базы");
+
+    const EN_API=API.replace("/ru/","/en/");
+
+    const [ruResponse,enResponse]=await Promise.all([
+      fetch(API),
+      fetch(EN_API)
+    ]);
+
+    if(!ruResponse.ok) throw new Error("Ошибка русского каталога");
+    if(!enResponse.ok) throw new Error("Ошибка английского каталога");
+
+    skins=await ruResponse.json();
+    const englishSkins=await enResponse.json();
+
+    if(!Array.isArray(skins)) throw new Error("Неверный формат русского каталога");
+    if(!Array.isArray(englishSkins)) throw new Error("Неверный формат английского каталога");
+
+    const englishById=new Map(
+      englishSkins.map(item=>[item.id,item])
+    );
+
+    skins=skins.map(item=>{
+      const english=englishById.get(item.id);
+
+      return {
+        ...item,
+        market_hash_name:
+          item.market_hash_name ||
+          english?.market_hash_name ||
+          english?.name_original ||
+          english?.name ||
+          null
+      };
+    });
+
     loadCategories();
     updateCatalog();
+
   }catch(error){
+    console.error(error);
     statusBox.textContent="Не удалось загрузить каталог. Проверь интернет и попробуй ещё раз.";
+
     const retry=document.createElement("button");
     retry.className="more";
     retry.textContent="Повторить загрузку";
@@ -475,6 +510,7 @@ async function loadSkins(){
     grid.appendChild(retry);
   }
 }
+
 
 search.addEventListener("input",updateCatalog);
 sort.addEventListener("change",updateCatalog);
