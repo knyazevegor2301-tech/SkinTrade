@@ -265,6 +265,33 @@ function addChips(container,items){
     container.appendChild(el);
   });
 }
+function renderModalWears(s){
+  modalWears.innerHTML="";
+
+  (s.wears || []).forEach(w=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="chip";
+    button.textContent=wearNames[w.name] || w.name;
+
+    if(w.name===selectedModalWear){
+      button.classList.add("active");
+    }
+
+    button.addEventListener("click",()=>{
+      selectedModalWear=w.name;
+      renderModalWears(currentSkin);
+      loadHistory(currentSkin,selectedHistoryDays);
+    });
+
+    modalWears.appendChild(button);
+  });
+
+  if(!s.wears || !s.wears.length){
+    addChips(modalWears,["Данные отсутствуют"]);
+  }
+}
+
 
 function demoOffers(s){
   offers.innerHTML="";
