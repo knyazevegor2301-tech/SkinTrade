@@ -323,27 +323,45 @@ function demoOffers(s){
 
 function openDetails(s){
   currentSkin=s;
+
+  const availableWears=s.wears||[];
+
+  selectedModalWear =
+    availableWears.find(w=>w.name===wear.value)?.name ||
+    availableWears.find(w=>w.name==="Factory New")?.name ||
+    availableWears[0]?.name ||
+    null;
+
   modalImage.style.display="block";
   modalImage.src=s.image||"";
   modalImage.alt=s.name||"";
   modalImage.onerror=()=>modalImage.style.display="none";
+
   modalWeapon.textContent=s.weapon?.name||s.category?.name||"CS2";
   modalTitle.textContent=s.name||"Название не указано";
   modalRarity.textContent=s.rarity?.name||"Редкость не указана";
   modalRarity.style.color=s.rarity?.color||"#ff7900";
-  const ws=(s.wears||[]).map(w=>wearNames[w.name]||w.name).filter(Boolean);
-  addChips(modalWears,ws.length?ws:["Данные отсутствуют"]);
+
+  renderModalWears(s);
+
   const special=[];
   if(s.stattrak)special.push("StatTrak доступен");
   if(s.souvenir)special.push("Памятный вариант доступен");
   addChips(modalSpecial,special.length?special:["Особые варианты не указаны"]);
+
   demoOffers(s);
+
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
-  document.querySelectorAll(".period").forEach(b=>b.classList.toggle("active",Number(b.dataset.days)===30));
-  loadHistory(s,30);
-}
 
+  selectedHistoryDays=30;
+
+  document.querySelectorAll(".period").forEach(b=>{
+    b.classList.toggle("active",Number(b.dataset.days)===30);
+  });
+
+  loadHistory(s,selectedHistoryDays);
+}
 function closeDetails(){
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden","true");
@@ -705,29 +723,24 @@ function getMarketName(s){
 
   if(!base) return null;
 
-  // Убираем из названия старый износ, если он уже есть
   const cleanBase = base.replace(
     /\s*\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/,
     ""
   );
 
-  const wears = s.wears || [];
+  const selectedWear =
+    selectedModalWear ||
+    (s.wears || []).find(w => w.name === wear.value)?.name ||
+    "Factory New";
 
-  const selectedWear = wears.find(w =>
-    w.name === wear.value
+  const availableWear = (s.wears || []).find(
+    w => w.name === selectedWear
   );
 
-  const defaultWear =
-    wears.find(w => w.name === "Factory New") ||
-    wears[0];
-
-  const chosen = selectedWear || defaultWear;
-
-  return chosen
-    ? cleanBase + " (" + chosen.name + ")"
+  return availableWear
+    ? cleanBase + " (" + availableWear.name + ")"
     : cleanBase;
 }
-
 function normalizeHistoryPoints(raw){
   if(!Array.isArray(raw))return [];
   return raw.map(p=>{
