@@ -698,7 +698,7 @@ function getMarketName(s){
     : cleanBase;
 }
 
-}function normalizeHistoryPoints(raw){
+function normalizeHistoryPoints(raw){
   if(!Array.isArray(raw))return [];
   return raw.map(p=>{
     if(!p)return null;
