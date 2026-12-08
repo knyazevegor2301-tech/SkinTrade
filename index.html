@@ -665,6 +665,7 @@ function drawHistory(points){
 
 /* Берём английское имя из английского каталога.
    Если каталог содержит только базовое имя, добавляем износ. */
+
 function getMarketName(s){
   const base =
     s.market_hash_name ||
@@ -674,9 +675,11 @@ function getMarketName(s){
 
   if(!base) return null;
 
-  if(/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/.test(base)){
-    return base;
-  }
+  // Убираем из названия старый износ, если он уже есть
+  const cleanBase = base.replace(
+    /\s*\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/,
+    ""
+  );
 
   const wears = s.wears || [];
 
@@ -690,7 +693,11 @@ function getMarketName(s){
 
   const chosen = selectedWear || defaultWear;
 
-  return chosen ? base + " (" + chosen.name + ")" : base;
+  return chosen
+    ? cleanBase + " (" + chosen.name + ")"
+    : cleanBase;
+}
+
 }function normalizeHistoryPoints(raw){
   if(!Array.isArray(raw))return [];
   return raw.map(p=>{
