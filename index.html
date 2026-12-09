@@ -924,7 +924,7 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
 });
 
 async function loadHistory(s,days){
-  const requestId=++historyRequestId;document.querySelector(".history-error")?.remove();
+  const requestId=++historyRequestId;document.querySelector(".history-error")?.remove();  document.querySelector(".history-error")?.remove();
 
   historyStatus.textContent="Загружаем историю цен Steam...";
   historySummary.innerHTML="";
@@ -1054,19 +1054,25 @@ async function loadHistory(s,days){
 
   const chartWrap=document.querySelector(".chart-wrap");
 
-  chartWrap.innerHTML=`
-    <div class="history-error">
-      <strong>Не удалось загрузить историю цен</strong>
-      <span>${message}</span>
-      <button type="button" id="retryHistory">Повторить загрузку</button>
-    </div>
-  `;
+let errorBox=chartWrap.querySelector(".history-error");
 
-  document.getElementById("retryHistory").addEventListener("click",()=>{
-    if(currentSkin){
-      loadHistory(currentSkin,selectedHistoryDays);
-    }
-  });
+if(!errorBox){
+  errorBox=document.createElement("div");
+  errorBox.className="history-error";
+  chartWrap.appendChild(errorBox);
+}
+
+errorBox.innerHTML=`
+  <strong>Не удалось загрузить историю цен</strong>
+  <span>${message}</span>
+  <button type="button" id="retryHistory">Повторить загрузку</button>
+`;
+
+document.getElementById("retryHistory").addEventListener("click",()=>{
+  if(currentSkin){
+    loadHistory(currentSkin,days);
+  }
+});
 }
 }
 
@@ -1074,7 +1080,7 @@ async function loadHistory(s,days){
 document.querySelectorAll(".period").forEach(button=>{
   button.addEventListener("click",()=>{
     if(!currentSkin)return;
-    const days=Number(button.dataset.days);
+    const days=Number(button.dataset.days);    selectedHistoryDays=days;
     document.querySelectorAll(".period").forEach(b=>b.classList.toggle("active",b===button));
     loadHistory(currentSkin,days);
   });
