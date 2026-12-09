@@ -872,22 +872,27 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
     }
   });
 });
+
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
+
   historyStatus.textContent="Загружаем историю цен Steam...";
   historySummary.innerHTML="";
   historyDebug.textContent="";
   clearChart();
 
   const itemName=getMarketName(s);
+
   if(!itemName){
-    historyStatus.textContent="Для этого предмета не удалось определить английское название Steam.";
+    historyStatus.textContent=
+      "Для этого предмета не удалось определить английское название Steam.";
     return;
   }
 
   const to=new Date();
   const from=new Date();
   from.setDate(from.getDate()-days);
+
   const body={
     item:itemName,
     marketplace:"steam",
@@ -896,18 +901,34 @@ async function loadHistory(s,days){
     to:to.toISOString().slice(0,10)
   };
 
-  historyDebug.textContent="Запрошенный Steam market_hash_name: "+itemName;
+  historyDebug.textContent=
+    "Запрошенный Steam market_hash_name: "+itemName;
 
   try{
     const response=await fetch(HISTORY_API,{
       method:"POST",
-      headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify(body)
+      headers:{
+        "Content-Type":"application/json",
+        "Accept":"application/json"
+      },
+      body:JSON.stringify(body),
+      signal:AbortSignal.timeout(15000)
     });
+
     const responseText=await response.text();
+
     let result={};
-    try{result=responseText?JSON.parse(responseText):{}}
-    catch(parseError){throw new Error("Сервер вернул не JSON. HTTP "+response.status+". Ответ: "+responseText.slice(0,250))}
+
+    try{
+      result=responseText?JSON.parse(responseText):{};
+    }catch(parseError){
+      throw new Error(
+        "Сервер вернул не JSON. HTTP "+
+        response.status+". Ответ: "+
+        responseText.slice(0,250)
+      );
+    }
+
     if(requestId!==historyRequestId)return;
 
     historyDebug.textContent=
@@ -917,39 +938,74 @@ async function loadHistory(s,days){
       (result.error?" · Ответ сервера: "+result.error:"");
 
     if(!response.ok){
-      throw new Error(result.error||result.message||("HTTP "+response.status));
+      throw new Error(
+        result.error||result.message||("HTTP "+response.status)
+      );
     }
 
-    const rawPoints=Array.isArray(result.data)?result.data:
+    const rawPoints=
+      Array.isArray(result.data)?result.data:
       Array.isArray(result.history)?result.history:
       Array.isArray(result.points)?result.points:[];
+
     const points=normalizeHistoryPoints(rawPoints);
 
     if(!points.length){
-  historyStatus.textContent =
-    "Получен ответ сервера, проверяем формат данных.";
+      historyStatus.textContent=
+        "Исторические данные для этого предмета не найдены.";
 
-  historyDebug.textContent +=
-    " · Содержимое data: " +
-    JSON.stringify(result.data).slice(0,1500);
+      historyDebug.textContent+=
+        " · Содержимое data: "+
+        JSON.stringify(result.data).slice(0,1500);
 
-  return;
-}
-      
+      return;
+    }
 
-    
-currentHistoryPoints = points;
+    currentHistoryPoints=points;
 
-if(historyCurrency === "RUB"){
-  try{
-    await loadUsdRubRate();
+    if(historyCurrency==="RUB"){
+      try{
+        await loadUsdRubRate();
+      }catch(error){
+        historyCurrency="USD";
+        historyDebug.textContent+=
+          " · Не удалось получить курс RUB";
+      }
+    }
+
+    if(requestId!==historyRequestId)return;
+
+    document.querySelectorAll(".currency-btn").forEach(button=>{
+      button.classList.toggle(
+        "active",
+        button.dataset.currency===historyCurrency
+      );
+    });
+
+    updateHistoryCurrencyLabel();
+    drawHistory(points);
+    updateHistorySummary(points);
+
+    historyStatus.textContent=
+      "Источник: OpenSkin · Steam · Исторические данные, не текущая цена объявления.";
+
   }catch(error){
-    historyCurrency = "USD";
-    historyDebug.textContent += " · Не удалось получить курс RUB";
+    if(requestId!==historyRequestId)return;
+
+    if(error.name==="TimeoutError"){
+      historyStatus.textContent=
+        "Сервер не ответил за 15 секунд. Попробуй загрузить историю ещё раз.";
+    }else{
+      historyStatus.textContent=
+        "Не удалось загрузить историю: "+
+        (error.message||"ошибка сети");
+    }
+
+    historyDebug.textContent+=
+      " · Проверь доступность Cloudflare Worker и ответ OpenSkin.";
   }
 }
 
-if(requestId !== historyRequestId) return;
 
 document.querySelectorAll(".currency-btn").forEach(button=>{
   button.classList.toggle(
