@@ -1007,25 +1007,7 @@ async function loadHistory(s,days){
 }
 
 
-document.querySelectorAll(".currency-btn").forEach(button=>{
-  button.classList.toggle(
-    "active",
-    button.dataset.currency === historyCurrency
-  );
-});
 
-updateHistoryCurrencyLabel();
-drawHistory(points);
-updateHistorySummary(points);
-
-     
-    historyStatus.textContent="Источник: OpenSkin · Steam · Исторические данные, не текущая цена объявления.";
-  }catch(error){
-    if(requestId!==historyRequestId)return;
-    historyStatus.textContent="Не удалось загрузить историю: "+(error.message||"ошибка сети");
-    historyDebug.textContent+=" · Проверь доступность Cloudflare Worker и ответ OpenSkin.";
-  }
-}
 
 document.querySelectorAll(".period").forEach(button=>{
   button.addEventListener("click",()=>{
