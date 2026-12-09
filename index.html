@@ -468,7 +468,7 @@ function openDetails(s){
   document.querySelectorAll(".period").forEach(b=>{
     b.classList.toggle("active",Number(b.dataset.days)===30);
   });
-
+loadSteamPrice(s);
   loadHistory(s,selectedHistoryDays);
 }
 function closeDetails(){
