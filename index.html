@@ -311,6 +311,34 @@ function renderModalWears(s){
   if(!s.wears || !s.wears.length){
     addChips(modalWears,["Данные отсутствуют"]);
   }
+}function renderModalSpecial(s){
+  modalSpecial.innerHTML="";
+
+  const variants=[
+    {id:"normal",label:"Обычный",available:true},
+    {id:"stattrak",label:"StatTrak™",available:!!s.stattrak},
+    {id:"souvenir",label:"Памятный",available:!!s.souvenir}
+  ];
+
+  variants.filter(v=>v.available).forEach(v=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="chip";
+    button.textContent=v.label;
+
+    if(v.id===selectedModalVariant){
+      button.classList.add("active");
+    }
+
+    button.addEventListener("click",()=>{
+      selectedModalVariant=v.id;
+      renderModalSpecial(currentSkin);
+
+      loadHistory(currentSkin,selectedHistoryDays);
+    });
+
+    modalSpecial.appendChild(button);
+  });
 }
 
 
@@ -343,7 +371,7 @@ function demoOffers(s){
 }
 
 function openDetails(s){
-  currentSkin=s;
+  currentSkin=s;  selectedModalVariant="normal";
 
   const availableWears=s.wears||[];
 
@@ -363,7 +391,7 @@ function openDetails(s){
   modalRarity.textContent=s.rarity?.name||"Редкость не указана";
   modalRarity.style.color=s.rarity?.color||"#ff7900";
 
-  renderModalWears(s);
+  renderModalWears(s);renderModalSpecial(s);
 
   const special=[];
   if(s.stattrak)special.push("StatTrak доступен");
