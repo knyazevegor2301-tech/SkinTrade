@@ -988,24 +988,36 @@ async function loadHistory(s,days){
 
     historyStatus.textContent=
       "Источник: OpenSkin · Steam · Исторические данные, не текущая цена объявления.";
+}catch(error){
+  if(requestId!==historyRequestId)return;
 
-  }catch(error){
-    if(requestId!==historyRequestId)return;
+  const message =
+    error.name==="TimeoutError" ||
+    error.name==="AbortError" ||
+    (error.message||"").includes("aborted")
+      ? "Сервер не ответил за 15 секунд."
+      : "Не удалось загрузить историю цен.";
 
-    if(error.name==="TimeoutError"){
-      historyStatus.textContent=
-        "Сервер не ответил за 15 секунд. Попробуй загрузить историю ещё раз.";
-    }else{
-      historyStatus.textContent=
-        "Не удалось загрузить историю: "+
-        (error.message||"ошибка сети");
+  historyStatus.textContent=message;
+  historyDebug.textContent+=
+    " · Проверь доступность Cloudflare Worker и ответ OpenSkin.";
+
+  const chartWrap=document.querySelector(".chart-wrap");
+
+  chartWrap.innerHTML=`
+    <div class="history-error">
+      <strong>Не удалось загрузить историю цен</strong>
+      <span>${message}</span>
+      <button type="button" id="retryHistory">Повторить загрузку</button>
+    </div>
+  `;
+
+  document.getElementById("retryHistory").addEventListener("click",()=>{
+    if(currentSkin){
+      loadHistory(currentSkin,selectedHistoryDays);
     }
-
-    historyDebug.textContent+=
-      " · Проверь доступность Cloudflare Worker и ответ OpenSkin.";
-  }
+  });
 }
-
 
 
 
