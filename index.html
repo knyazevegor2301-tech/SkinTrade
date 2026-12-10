@@ -876,11 +876,24 @@ async function loadSteamPrice(s){
       return;
     }
 
-    const rate = await loadUsdRubRate();
+    
+let rate;
 
-    if(requestId !== steamPriceRequestId) return;
+try {
+  rate = await loadUsdRubRate();
+} catch(error) {
+  if(requestId !== steamPriceRequestId) return;
 
-    const rubPrice = ask * rate;
+  priceValue.textContent = "$" + ask.toFixed(2);
+  priceNote.textContent =
+    "Цена Steam получена. Курс RUB временно недоступен.";
+
+  return;
+}
+
+if(requestId !== steamPriceRequestId) return;
+
+const rubPrice = ask * rate;
 
     priceValue.textContent =
       rubPrice.toLocaleString("ru-RU",{
