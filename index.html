@@ -1067,7 +1067,7 @@ async function loadHistory(s,days){
         "Accept":"application/json"
       },
       body:JSON.stringify(body),
-      signal:AbortSignal.timeout(35000)
+    
     });
 
     const responseText=await response.text();
