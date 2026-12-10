@@ -363,10 +363,11 @@ function renderModalWears(s){
     }
 
     button.addEventListener("click",()=>{
-      selectedModalWear=w.name;
-      renderModalWears(currentSkin);
-      loadHistory(currentSkin,selectedHistoryDays);
-    });
+  selectedModalWear=w.name;
+  renderModalWears(currentSkin);
+  loadSteamPrice(currentSkin);
+  loadHistory(currentSkin,selectedHistoryDays);
+});
 
     modalWears.appendChild(button);
   });
