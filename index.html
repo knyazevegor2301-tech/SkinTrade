@@ -857,7 +857,7 @@ async function loadSteamPrice(s){
         action:"price",
         item:itemName
       }),
-      signal:AbortSignal.timeout(15000)
+      signal:AbortSignal.timeout(35000)
     });
 
     const result = await response.json();
