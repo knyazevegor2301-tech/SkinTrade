@@ -894,12 +894,13 @@ async function loadSteamPrice(s){
         ? new Date(result.updated_at).toLocaleString("ru-RU")
         : "время неизвестно");
 
-  }catch(error){
-    if(requestId !== steamPriceRequestId) return;
+ }catch(error){
+  if(requestId !== steamPriceRequestId) return;
 
-    priceValue.textContent = "Нет данных";
-    priceNote.textContent = "Не удалось загрузить цену Steam";
-  }
+  priceValue.textContent = "Нет данных";
+  priceNote.textContent =
+    "Ошибка: " + (error.message || String(error));
+}
 }
 
 function getMarketName(s){
