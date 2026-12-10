@@ -1,126 +1,183 @@
 
-exports.handler = async (event) => {
-  const headers = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type, Accept",
-    "Access-Control-Allow-Methods": "POST, OPTIONS"
-  };
+const cache = new Map();
 
+const HEADERS = {
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type, Accept",
+  "Access-Control-Allow-Methods": "POST, OPTIONS"
+};
+
+function reply(statusCode, data) {
+  return {
+    statusCode,
+    headers: HEADERS,
+    body: JSON.stringify(data)
+  };
+}
+
+async function requestJson(url, options = {}, timeout = 25000) {
+  const response = await fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(timeout)
+  });
+
+  const text = await response.text();
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("Сервис вернул некорректный ответ");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || data.error || `Ошибка сервиса: ${response.status}`
+    );
+  }
+
+  return data;
+}
+
+function getCached(key) {
+  const entry = cache.get(key);
+
+  if (!entry || entry.expiresAt < Date.now()) {
+    cache.delete(key);
+    return null;
+  }
+
+  return entry.data;
+}
+
+function setCached(key, data, duration) {
+  cache.set(key, {
+    data,
+    expiresAt: Date.now() + duration
+  });
+}
+
+exports.handler = async function(event) {
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 204,
-      headers
+      headers: HEADERS,
+      body: ""
     };
   }
 
   if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({
-        error: "Method not allowed"
-      })
-    };
+    return reply(405, { error: "Method not allowed" });
   }
 
   try {
-    const body = JSON.parse(
-      event.isBase64Encoded
-        ? Buffer.from(event.body, "base64").toString("utf8")
-        : event.body || "{}"
-    );
+    const body = JSON.parse(event.body || "{}");
+    const action = body.action;
 
-    const action = body.action || "history";
+    // КУРС ДОЛЛАРА К РУБЛЮ
+    if (action === "rate") {
+      const key = "usd-rub-rate";
+      const cached = getCached(key);
 
-    if (!body.item || typeof body.item !== "string") {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({
-          error: "Invalid item"
-        })
-      };
-    }
-
-    let url;
-    let options;
-
-    if (action === "price") {
-      url =
-        "https://api.openskin.dev/v1/prices/steam?item=" +
-        encodeURIComponent(body.item);
-
-      options = {
-        method: "GET",
-        headers: {
-          "Accept": "application/json"
-        }
-      };
-
-    } else if (action === "history") {
-
-      if (
-        !body.from ||
-        !body.to ||
-        body.marketplace !== "steam"
-      ) {
-        return {
-          statusCode: 400,
-          headers,
-          body: JSON.stringify({
-            error: "Invalid history request"
-          })
-        };
+      if (cached) {
+        return reply(200, cached);
       }
 
-      url = "https://api.openskin.dev/v1/history";
+      const data = await requestJson(
+        "https://open.er-api.com/v6/latest/USD",
+        {},
+        15000
+      );
 
-      options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(body)
+      if (
+        data.result !== "success" ||
+        !data.rates ||
+        !data.rates.RUB
+      ) {
+        throw new Error("Не удалось получить курс USD/RUB");
+      }
+
+      const result = {
+        rate: Number(data.rates.RUB)
       };
 
-    } else {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({
-          error: "Unknown action"
-        })
-      };
+      if (!Number.isFinite(result.rate) || result.rate <= 0) {
+        throw new Error("Некорректный курс валют");
+      }
+
+      setCached(key, result, 6 * 60 * 60 * 1000);
+
+      return reply(200, result);
     }
 
-    const upstream = await fetch(url, {
-      ...options,
-      signal: AbortSignal.timeout(30000)
+    // ЦЕНА STEAM
+    if (action === "price") {
+      const item = String(body.item || "").trim();
+
+      if (!item) {
+        return reply(400, { error: "Не указано название предмета" });
+      }
+
+      const key = "price:" + item;
+      const cached = getCached(key);
+
+      if (cached) {
+        return reply(200, cached);
+      }
+
+      const url =
+        "https://api.openskin.dev/v1/prices/steam?item=" +
+        encodeURIComponent(item);
+
+      const data = await requestJson(url, {}, 25000);
+
+      setCached(key, data, 5 * 60 * 1000);
+
+      return reply(200, data);
+    }
+
+    // ИСТОРИЯ ЦЕН STEAM
+    if (action === "history") {
+      const item = String(body.item || "").trim();
+
+      if (!item) {
+        return reply(400, { error: "Не указано название предмета" });
+      }
+
+      const days = Number(body.days || 30);
+      const key = `history:${item}:${days}`;
+      const cached = getCached(key);
+
+      if (cached) {
+        return reply(200, cached);
+      }
+
+      const data = await requestJson(
+        "https://api.openskin.dev/v1/history",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(body)
+        },
+        30000
+      );
+
+      setCached(key, data, 30 * 60 * 1000);
+
+      return reply(200, data);
+    }
+
+    return reply(400, {
+      error: "Неизвестное действие"
     });
 
-    const result = await upstream.text();
-
-    return {
-      statusCode: upstream.status,
-      headers: {
-        ...headers,
-        "Content-Type":
-          upstream.headers.get("Content-Type") ||
-          "application/json"
-      },
-      body: result
-    };
-
   } catch (error) {
-    return {
-      statusCode: 502,
-      headers,
-      body: JSON.stringify({
-        error: "OpenSkin request failed",
-        details: error.message
-      })
-    };
+    return reply(502, {
+      error: error.message || "Ошибка сервера"
+    });
   }
 };
