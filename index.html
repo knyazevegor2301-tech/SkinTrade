@@ -575,27 +575,33 @@ let historyCurrency = "RUB";
 let usdToRubRate = null;
 let currentHistoryPoints = [];
 
+
 async function loadUsdRubRate(){
   if(usdToRubRate) return usdToRubRate;
 
-  const response = await fetch("https://open.er-api.com/v6/latest/USD");
+  const response = await fetch(HISTORY_API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      action: "rate"
+    })
+  });
+
   if(!response.ok){
     throw new Error("Не удалось получить курс валют");
   }
 
   const data = await response.json();
+  const rate = Number(data.rate);
 
-  if(data.result !== "success" || !data.rates || !data.rates.RUB){
-    throw new Error("Курс USD/RUB не найден");
+  if(!Number.isFinite(rate) || rate <= 0){
+    throw new Error("Некорректный курс USD/RUB");
   }
 
-  usdToRubRate = Number(data.rates.RUB);
-
-  if(!Number.isFinite(usdToRubRate) || usdToRubRate <= 0){
-    usdToRubRate = null;
-    throw new Error("Некорректный курс валют");
-  }
-
+  usdToRubRate = rate;
   return usdToRubRate;
 }
 
