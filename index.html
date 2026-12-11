@@ -457,6 +457,7 @@ function renderModalWears(s){
     button.addEventListener("click",()=>{
   selectedModalWear=w.name;
   renderModalWears(currentSkin);
+  updateSkinInfo();
   loadSteamPrice(currentSkin);
   loadHistory(currentSkin,selectedHistoryDays);
 });
