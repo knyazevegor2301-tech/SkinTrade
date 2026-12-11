@@ -1232,7 +1232,9 @@ const body={
       "Название: "+itemName+
       " · Период: "+body.from+" — "+body.to+
       " · HTTP: "+response.status+
-      (result.error?" · Ответ сервера: "+result.error:"");
+      (result.error?" · Ответ сервера: "+result.error:"");historyDebug.textContent +=
+  " · ПОЛНЫЙ ОТВЕТ: " +
+  JSON.stringify(result).slice(0,2500);
 
     if(!response.ok){
       throw new Error(
