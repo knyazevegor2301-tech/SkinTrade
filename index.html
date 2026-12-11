@@ -525,7 +525,38 @@ function demoOffers(s){
     offers.appendChild(box);
   }
 }
+function updateSkinInfo(){
+  if(!currentSkin) return;
 
+  const type =
+    currentSkin.weapon?.name ||
+    currentSkin.category?.name ||
+    "Нет данных";
+
+  const rarity =
+    currentSkin.rarity?.name ||
+    "Нет данных";
+
+  const wear =
+    wearNames[selectedModalWear] ||
+    selectedModalWear ||
+    "Нет данных";
+
+  const variants = {
+    normal:"Обычный",
+    stattrak:"StatTrak™",
+    souvenir:"Памятный"
+  };
+
+  document.getElementById("infoFloat").textContent =
+    "Нет данных";
+
+  document.getElementById("infoType").textContent = type;
+  document.getElementById("infoRarity").textContent = rarity;
+  document.getElementById("infoWear").textContent = wear;
+  document.getElementById("infoVariant").textContent =
+    variants[selectedModalVariant] || "Обычный";
+}
 function openDetails(s){
   currentSkin=s;  selectedModalVariant="normal";
 
