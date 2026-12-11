@@ -988,8 +988,7 @@ async function loadSteamPrice(s){
       body:JSON.stringify({
         action:"price",
         item:itemName
-      }),
-    
+      })
     });
 
     const result = await response.json();
@@ -1008,29 +1007,20 @@ async function loadSteamPrice(s){
       return;
     }
 
-    
-let rate;
+    if(historyCurrency === "USD"){
+      priceValue.textContent = "$" + ask.toFixed(2);
+    }else{
+      const rate = await loadUsdRubRate();
 
-try {
-  rate = await loadUsdRubRate();
-} catch(error) {
-  if(requestId !== steamPriceRequestId) return;
+      if(requestId !== steamPriceRequestId) return;
 
-  priceValue.textContent = "$" + ask.toFixed(2);
-  priceNote.textContent =
-    "Цена Steam получена. Курс RUB временно недоступен.";
+      const rubPrice = ask * rate;
 
-  return;
-}
-
-if(requestId !== steamPriceRequestId) return;
-
-const rubPrice = ask * rate;
-
-    priceValue.textContent =
-      rubPrice.toLocaleString("ru-RU",{
-        maximumFractionDigits:2
-      }) + " ₽";
+      priceValue.textContent =
+        rubPrice.toLocaleString("ru-RU",{
+          maximumFractionDigits:2
+        }) + " ₽";
+    }
 
     priceNote.textContent =
       "Steam · $" + ask.toFixed(2) +
@@ -1039,13 +1029,13 @@ const rubPrice = ask * rate;
         ? new Date(result.updated_at).toLocaleString("ru-RU")
         : "время неизвестно");
 
- }catch(error){
-  if(requestId !== steamPriceRequestId) return;
+  }catch(error){
+    if(requestId !== steamPriceRequestId) return;
 
-  priceValue.textContent = "Нет данных";
-  priceNote.textContent =
-    "Ошибка: " + (error.message || String(error));
-}
+    priceValue.textContent = "Нет данных";
+    priceNote.textContent =
+      "Ошибка: " + (error.message || String(error));
+  }
 }
 
 function getMarketName(s){
