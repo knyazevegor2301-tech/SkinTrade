@@ -1054,13 +1054,16 @@ async function loadHistory(s,days){
   const from=new Date();
   from.setDate(from.getDate()-days);
 
-  const body={
+  
+const body={
+    action:"history",
     item:itemName,
     marketplace:"steam",
     interval:"daily",
     from:from.toISOString().slice(0,10),
     to:to.toISOString().slice(0,10)
   };
+
 
   historyDebug.textContent=
     "Запрошенный Steam market_hash_name: "+itemName;
