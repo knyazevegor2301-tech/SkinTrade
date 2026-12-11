@@ -1188,6 +1188,7 @@ async function loadHistory(s,days){
 const body={
     action:"history",
     item:itemName,
+    days:days,
     marketplace:"steam",
     interval:"daily",
     from:from.toISOString().slice(0,10),
