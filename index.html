@@ -1143,7 +1143,11 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
 
     updateHistoryCurrencyLabel();
 
-    if(currentHistoryPoints.length){
+if(currentSkin){
+  loadSteamPrice(currentSkin);
+}
+
+if(currentHistoryPoints.length){
       drawHistory(currentHistoryPoints);
       updateHistorySummary(currentHistoryPoints);
     }
