@@ -56,6 +56,62 @@
   font-size:13px;
   text-align:center;
 }
+.currency-switch{
+  display:flex;
+  gap:8px;
+  margin:16px 0 22px;
+}
+
+.skin-info{
+  margin-top:22px;
+  border-top:1px solid #292929;
+}
+
+.skin-info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:13px 0;
+  border-bottom:1px solid #292929;
+  font-size:14px;
+}
+
+.skin-info-row span{
+  color:#929292;
+}
+
+.skin-info-row strong{
+  color:#f2f2f2;
+  text-align:right;
+  font-weight:600;
+}
+
+.steam-price-box{
+  margin-top:22px;
+  padding:18px;
+  background:#191919;
+  border:1px solid #303030;
+  border-radius:12px;
+}
+
+.steam-price-title{
+  color:#a0a0a0;
+  font-size:13px;
+}
+
+.steam-price-value{
+  margin-top:8px;
+  font-size:28px;
+  font-weight:700;
+  color:#fff;
+}
+
+.steam-price-note{
+  margin-top:7px;
+  color:#888;
+  font-size:12px;
+}
 </style>
 
 <style>
@@ -246,15 +302,51 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
         <div class="muted" id="modalWeapon"></div>
         <h2 class="modal-title" id="modalTitle"></h2>
         <div class="rarity" id="modalRarity"></div>
-        <p class="muted">Доступные варианты износа</p>
-        <div class="chips" id="modalWears"></div>
-        <p class="muted">Особые варианты</p>
-        <div class="chips" id="modalSpecial"></div><div class="steam-price-box" id="steamPriceBox">
+       
+<div class="currency-switch">
+  <button type="button" class="currency-btn active" data-currency="RUB">₽ RUB</button>
+  <button type="button" class="currency-btn" data-currency="USD">$ USD</button>
+</div>
+
+<p class="muted">Доступные варианты износа</p>
+<div class="chips" id="modalWears"></div>
+
+<p class="muted">Особые варианты</p>
+<div class="chips" id="modalSpecial"></div>
+
+<div class="skin-info">
+  <div class="skin-info-row">
+    <span>Float</span>
+    <strong id="infoFloat">Нет данных</strong>
+  </div>
+  <div class="skin-info-row">
+    <span>Тип</span>
+    <strong id="infoType">Нет данных</strong>
+  </div>
+  <div class="skin-info-row">
+    <span>Редкость</span>
+    <strong id="infoRarity">Нет данных</strong>
+  </div>
+  <div class="skin-info-row">
+    <span>Износ</span>
+    <strong id="infoWear">Нет данных</strong>
+  </div>
+  <div class="skin-info-row">
+    <span>Вариант</span>
+    <strong id="infoVariant">Обычный</strong>
+  </div>
+</div>
+
+<div class="steam-price-box" id="steamPriceBox">
   <div class="steam-price-title">Цена Steam</div>
   <div class="steam-price-value" id="steamPriceValue">
     Загружаем цену...
   </div>
   <div class="steam-price-note" id="steamPriceNote">
+    Официальная цена торговой площадки Steam
+  </div>
+</div>
+
     Официальная цена торговой площадки Steam
   </div>
 </div>
