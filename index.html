@@ -433,20 +433,39 @@ async function loadSteamPricesData(){
 
   if(!steamPricesPromise){
     steamPricesPromise = (async()=>{
-      const response = await fetch(PRICES_API + "?t=" + Date.now());
+      const controller = new AbortController();
 
-      if(!response.ok){
-        throw new Error("Не удалось загрузить цены GitHub: HTTP " + response.status);
+      const timeout = setTimeout(()=>{
+        controller.abort();
+      }, 20000);
+
+      try{
+        const response = await fetch(PRICES_API,{
+          signal:controller.signal,
+          cache:"force-cache"
+        });
+
+        if(!response.ok){
+          throw new Error("GitHub HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if(!data || !data.data){
+          throw new Error("Неверный формат prices.json");
+        }
+
+        steamPricesData = data;
+        return steamPricesData;
+
+      }catch(error){
+        if(error.name === "AbortError"){
+          throw new Error("GitHub не загрузил файл цен за 20 секунд");
+        }
+        throw error;
+      }finally{
+        clearTimeout(timeout);
       }
-
-      const data = await response.json();
-
-      if(!data || !data.data){
-        throw new Error("Неверный формат файла prices.json");
-      }
-
-      steamPricesData = data;
-      return steamPricesData;
     })().catch(error=>{
       steamPricesPromise = null;
       throw error;
