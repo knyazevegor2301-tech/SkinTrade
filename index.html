@@ -747,9 +747,9 @@ loadSteamPricesData()
     if(minPrice !== null){
       loadUsdRubRate().then(rate=>{
         price.textContent =
-          (minPrice * rate).toLocaleString("ru-RU",{
-            maximumFractionDigits:2
-          }) + " ₽";
+  "От " + (minPrice * rate).toLocaleString("ru-RU",{
+    maximumFractionDigits:2
+  }) + " ₽";
       }).catch(()=>{
         price.textContent="Цена временно недоступна";
       });
