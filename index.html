@@ -1384,10 +1384,9 @@ const body={
       ? "Сервер не ответил за 15 секунд."
       : "Не удалось загрузить историю цен.";
 
-  historyStatus.textContent=message;
+    historyStatus.textContent=message;
   historyDebug.textContent+=
-    " · Проверь доступность Cloudflare Worker и ответ OpenSkin.";
-
+    " · ТОЧНАЯ ОШИБКА: "+(error.message||String(error));
   const chartWrap=document.querySelector(".chart-wrap");
 
 let errorBox=chartWrap.querySelector(".history-error");
