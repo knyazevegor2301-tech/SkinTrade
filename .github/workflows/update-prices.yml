@@ -24,6 +24,7 @@ jobs:
         with:
           fetch-depth: 0
 
+      
       - name: Download and optimize CS2 prices
         run: |
           mkdir -p data
@@ -36,37 +37,34 @@ jobs:
           import json
           from pathlib import Path
 
-          source = Path("data/prices-full.json")
-          target = Path("data/prices.json")
-
-          with source.open("r", encoding="utf-8") as f:
+          with open("data/prices-full.json", "r", encoding="utf-8") as f:
               original = json.load(f)
 
-          compact = {
-              "updated_at": original.get("updated_at"),
-              "count": original.get("count", 0),
-              "data": {}
-          }
+          compact = {"data": {}}
 
           for name, item in original.get("data", {}).items():
               if not isinstance(item, dict):
                   continue
 
               steam = item.get("steam")
+              if not isinstance(steam, dict):
+                  continue
+
+              ask = steam.get("ask")
+              if ask is None:
+                  continue
 
               compact["data"][name] = {
-                  "steam": steam if isinstance(steam, dict) else {},
-                  "icon_url": item.get("icon_url"),
-                  "updated_at": item.get("updated_at")
+                  "steam": {"ask": ask}
               }
 
-          with target.open("w", encoding="utf-8") as f:
-              json.dump(compact, f, ensure_ascii=False, separators=(",", ":"))
+          with open("data/prices.json", "w", encoding="utf-8") as f:
+              json.dump(compact, f, separators=(",", ":"))
 
-          source.unlink()
+          Path("data/prices-full.json").unlink()
 
           print("Items:", len(compact["data"]))
-          print("Optimized file size:", target.stat().st_size, "bytes")
+          print("Optimized file size:", Path("data/prices.json").stat().st_size, "bytes")
           PY
 
           python -m json.tool data/prices.json > /dev/null
