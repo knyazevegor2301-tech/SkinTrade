@@ -719,23 +719,14 @@ let currentHistoryPoints = [];
 async function loadUsdRubRate(){
   if(usdToRubRate) return usdToRubRate;
 
-  const response = await fetch(HISTORY_API, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    },
-    body: JSON.stringify({
-      action: "rate"
-    })
-  });
+  const response = await fetch(RATE_API + "?t=" + Date.now());
 
   if(!response.ok){
     throw new Error("Не удалось получить курс валют");
   }
 
   const data = await response.json();
-  const rate = Number(data.rate);
+  const rate = Number(data.rates?.RUB);
 
   if(!Number.isFinite(rate) || rate <= 0){
     throw new Error("Некорректный курс USD/RUB");
