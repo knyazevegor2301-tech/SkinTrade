@@ -1179,11 +1179,11 @@ function getMarketName(s){
 }
 
 
+
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
 
   document.querySelector(".history-error")?.remove();
-
   historyStatus.textContent="Загружаем историю цен Steam...";
   historySummary.innerHTML="";
   historyDebug.textContent="";
@@ -1196,36 +1196,59 @@ async function loadHistory(s,days){
     return;
   }
 
-  historyDebug.textContent="Запрошенный Steam market_hash_name: "+itemName;
+  const to=new Date();
+  const from=new Date();
+  from.setDate(from.getDate()-days);
+
+  const fromDate=from.toISOString().slice(0,10);
+  const toDate=to.toISOString().slice(0,10);
+
+  historyDebug.textContent=
+    "Запрошенный Steam market_hash_name: "+itemName;
 
   try{
-    const url=
-      "https://tastyrock.com/api/public/items/730/"+
-      encodeURIComponent(itemName)+
-      "/history?days="+days;
-
-    const response=await fetch(url,{cache:"no-store"});
+    const response=await fetch(
+      HISTORY_API+"?t="+Date.now(),
+      {cache:"no-store"}
+    );
 
     if(!response.ok){
-      throw new Error("TastyRock HTTP "+response.status);
+      throw new Error("GitHub HTTP "+response.status);
     }
 
-    const result=await response.json();
+    const allHistory=await response.json();
 
     if(requestId!==historyRequestId)return;
 
-    const rawPoints=Array.isArray(result.steam)?result.steam:[];
+    const itemHistory=allHistory[itemName];
 
-    const points=normalizeHistoryPoints(
-      rawPoints.map(point=>({
-        date:point.day,
-        price:Number(point.price_cents)/100
+    if(!itemHistory || typeof itemHistory!=="object"){
+      historyStatus.textContent="История для этого предмета пока не найдена.";
+      historyDebug.textContent+=" · Предмет отсутствует в history.json";
+      return;
+    }
+
+    const points=Object.entries(itemHistory)
+      .map(([date,price])=>({
+        date,
+        timestamp:date,
+        price:Number(price)
       }))
-    );
+      .filter(point=>
+        Number.isFinite(point.price)&&
+        point.date>=fromDate&&
+        point.date<=toDate
+      )
+      .sort((a,b)=>a.date.localeCompare(b.date));
 
     if(!points.length){
-      historyStatus.textContent="История для этого предмета не найдена.";
-      historyDebug.textContent+=" · Записей Steam: "+rawPoints.length;
+      historyStatus.textContent=
+        "За выбранный период пока нет сохранённых точек.";
+
+      historyDebug.textContent+=
+        " · Период: "+fromDate+" — "+toDate+
+        " · Всего дат: "+Object.keys(itemHistory).length;
+
       return;
     }
 
@@ -1253,41 +1276,21 @@ async function loadHistory(s,days){
     drawHistory(points);
     updateHistorySummary(points);
 
-    historyStatus.textContent=
-      "Источник: TastyRock · Steam · Исторические ежедневные цены.";
-
     historyDebug.textContent=
       "Название: "+itemName+
-      " · Период: "+days+" дней"+
-      " · Получено точек: "+points.length;
+      " · Точек: "+points.length+
+      " · Период: "+fromDate+" — "+toDate;
+
+    historyStatus.textContent=
+      "Источник: GitHub · Steam · История ежедневных цен.";
 
   }catch(error){
     if(requestId!==historyRequestId)return;
 
     historyStatus.textContent="Не удалось загрузить историю цен.";
 
-    historyDebug.textContent+=
-      " · ТОЧНАЯ ОШИБКА: "+(error.message||String(error));
-
-    const chartWrap=document.querySelector(".chart-wrap");
-
-    let errorBox=chartWrap.querySelector(".history-error");
-
-    if(!errorBox){
-      errorBox=document.createElement("div");
-      errorBox.className="history-error";
-      chartWrap.appendChild(errorBox);
-    }
-
-    errorBox.innerHTML=`
-      <strong>Не удалось загрузить историю цен</strong>
-      <span>${error.message||"Ошибка загрузки"}</span>
-      <button type="button" id="retryHistory">Повторить загрузку</button>
-    `;
-
-    document.getElementById("retryHistory").addEventListener("click",()=>{
-      if(currentSkin)loadHistory(currentSkin,days);
-    });
+    historyDebug.textContent=
+      "ТОЧНАЯ ОШИБКА: "+(error.message||error);
   }
 }
 
