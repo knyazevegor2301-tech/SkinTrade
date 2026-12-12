@@ -138,38 +138,47 @@ exports.handler = async function(event) {
     }
 
     // ИСТОРИЯ ЦЕН STEAM
-    if (action === "history") {
-      const item = String(body.item || "").trim();
+    
+if (action === "history") {
+  const item = String(body.item || "").trim();
 
-      if (!item) {
-        return reply(400, { error: "Не указано название предмета" });
-      }
+  if (!item) {
+    return reply(400, { error: "Не указано название предмета" });
+  }
 
-      const days = Number(body.days || 30);
-      const key = `history:${item}:${days}`;
-      const cached = getCached(key);
+  const requestBody = {
+    item,
+    marketplace: body.marketplace || "steam",
+    interval: body.interval || "daily",
+    ...(body.from ? { from: body.from } : {}),
+    ...(body.to ? { to: body.to } : {})
+  };
 
-      if (cached) {
-        return reply(200, cached);
-      }
+  const key = "history:" + JSON.stringify(requestBody);
+  const cached = getCached(key);
 
-      const data = await requestJson(
-        "https://api.openskin.dev/v1/history",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify(body)
-        },
-        30000
-      );
+  if (cached) {
+    return reply(200, cached);
+  }
 
-      setCached(key, data, 30 * 60 * 1000);
+  const data = await requestJson(
+    "https://api.openskin.dev/v1/history",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(requestBody)
+    },
+    30000
+  );
 
-      return reply(200, data);
-    }
+  setCached(key, data, 30 * 60 * 1000);
+
+  return reply(200, data);
+}
+
 
     return reply(400, {
       error: "Неизвестное действие"
