@@ -1178,81 +1178,6 @@ function getMarketName(s){
   return prices.length ? Math.min(...prices) : null;
 }
 
-function normalizeHistoryPoints(raw){
-  if(!Array.isArray(raw))return [];
-  return raw.map(p=>{
-    if(!p)return null;
-    const price=Number(p.price??p.value??p.median_price);
-    const rawTime=p.timestamp??p.time??p.date??p.created_at;
-    let timestamp=rawTime;
-    if(typeof rawTime==="number"&&rawTime<1e12)timestamp=rawTime*1000;
-    if(!Number.isFinite(price)||rawTime===undefined||rawTime===null)return null;
-    const date=new Date(timestamp);
-    if(isNaN(date.getTime()))return null;
-    return {price,timestamp:date.getTime()};
-  }).filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
-}
-
-
-function updateHistorySummary(points){
-  if(!points || !points.length) return;
-
-  const first=Number(points[0].price);
-  const last=Number(points[points.length-1].price);
-  const change=first?((last-first)/first*100):0;
-
-  historySummary.innerHTML=
-    '<span>Последняя цена: <strong>'+
-    formatHistoryPrice(last)+
-    '</strong></span>'+
-    '<span>Изменение: <strong style="color:'+
-    (change>=0?'#62c98a':'#ff7777')+'">'+
-    (change>=0?'+':'')+
-    change.toFixed(2)+
-    '%</strong></span>'+
-    '<span>Точек: <strong>'+
-    points.length+
-    '</strong></span>';
-}
-
-document.querySelectorAll(".currency-btn").forEach(button=>{
-  button.addEventListener("click",async function(){
-    const currency=this.dataset.currency;
-
-    if(currency===historyCurrency) return;
-
-    historyCurrency=currency;
-
-    if(currency==="RUB"){
-      try{
-        await loadUsdRubRate();
-      }catch(error){
-        historyCurrency="USD";
-        historyStatus.textContent=
-          "Не удалось получить курс рубля. Попробуй позже.";
-      }
-    }
-
-    document.querySelectorAll(".currency-btn").forEach(btn=>{
-      btn.classList.toggle(
-        "active",
-        btn.dataset.currency===historyCurrency
-      );
-    });
-
-    updateHistoryCurrencyLabel();
-
-if(currentSkin){
-  loadSteamPrice(currentSkin);
-}
-
-if(currentHistoryPoints.length){
-      drawHistory(currentHistoryPoints);
-      updateHistorySummary(currentHistoryPoints);
-    }
-  });
-});
-
 
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
@@ -1271,55 +1196,36 @@ async function loadHistory(s,days){
     return;
   }
 
-  const to=new Date();
-  const from=new Date();
-  from.setDate(from.getDate()-days);
-
-  const fromDate=from.toISOString().slice(0,10);
-  const toDate=to.toISOString().slice(0,10);
-
   historyDebug.textContent="Запрошенный Steam market_hash_name: "+itemName;
 
   try{
-    const response=await fetch(
-      HISTORY_API+"?t="+Date.now(),
-      {cache:"no-store"}
-    );
+    const url=
+      "https://tastyrock.com/api/public/items/730/"+
+      encodeURIComponent(itemName)+
+      "/history?days="+days;
+
+    const response=await fetch(url,{cache:"no-store"});
 
     if(!response.ok){
-      throw new Error("GitHub HTTP "+response.status);
+      throw new Error("TastyRock HTTP "+response.status);
     }
 
-    const allHistory=await response.json();
+    const result=await response.json();
 
     if(requestId!==historyRequestId)return;
 
-    const itemHistory=allHistory[itemName];
+    const rawPoints=Array.isArray(result.steam)?result.steam:[];
 
-    if(!itemHistory || typeof itemHistory!=="object"){
-      historyStatus.textContent="История для этого предмета пока не найдена.";
-      historyDebug.textContent+=" · Предмет отсутствует в history.json";
-      return;
-    }
-
-    const points=Object.entries(itemHistory)
-      .map(([date,price])=>({
-        date:date,
-        timestamp:date,
-        price:Number(price)
+    const points=normalizeHistoryPoints(
+      rawPoints.map(point=>({
+        date:point.day,
+        price:Number(point.price_cents)/100
       }))
-      .filter(point=>
-        Number.isFinite(point.price) &&
-        point.date>=fromDate &&
-        point.date<=toDate
-      )
-      .sort((a,b)=>a.date.localeCompare(b.date));
+    );
 
     if(!points.length){
-      historyStatus.textContent="За выбранный период пока нет сохранённых точек.";
-      historyDebug.textContent+=
-        " · Период: "+fromDate+" — "+toDate+
-        " · Всего дат: "+Object.keys(itemHistory).length;
+      historyStatus.textContent="История для этого предмета не найдена.";
+      historyDebug.textContent+=" · Записей Steam: "+rawPoints.length;
       return;
     }
 
@@ -1347,22 +1253,24 @@ async function loadHistory(s,days){
     drawHistory(points);
     updateHistorySummary(points);
 
+    historyStatus.textContent=
+      "Источник: TastyRock · Steam · Исторические ежедневные цены.";
+
     historyDebug.textContent=
       "Название: "+itemName+
-      " · Точек: "+points.length+
-      " · Период: "+fromDate+" — "+toDate;
-
-    historyStatus.textContent=
-      "Источник: GitHub · Steam · История ежедневных цен.";
+      " · Период: "+days+" дней"+
+      " · Получено точек: "+points.length;
 
   }catch(error){
     if(requestId!==historyRequestId)return;
 
     historyStatus.textContent="Не удалось загрузить историю цен.";
+
     historyDebug.textContent+=
       " · ТОЧНАЯ ОШИБКА: "+(error.message||String(error));
 
     const chartWrap=document.querySelector(".chart-wrap");
+
     let errorBox=chartWrap.querySelector(".history-error");
 
     if(!errorBox){
@@ -1382,6 +1290,7 @@ async function loadHistory(s,days){
     });
   }
 }
+
 
 
 
