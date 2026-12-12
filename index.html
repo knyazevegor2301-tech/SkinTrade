@@ -426,6 +426,35 @@ const ctx=historyCanvas.getContext("2d");
 
 let skins=[];
 let steamPricesData = null;
+let steamPricesPromise = null;
+
+async function loadSteamPricesData(){
+  if(steamPricesData) return steamPricesData;
+
+  if(!steamPricesPromise){
+    steamPricesPromise = (async()=>{
+      const response = await fetch(PRICES_API + "?t=" + Date.now());
+
+      if(!response.ok){
+        throw new Error("Не удалось загрузить цены GitHub: HTTP " + response.status);
+      }
+
+      const data = await response.json();
+
+      if(!data || !data.data){
+        throw new Error("Неверный формат файла prices.json");
+      }
+
+      steamPricesData = data;
+      return steamPricesData;
+    })().catch(error=>{
+      steamPricesPromise = null;
+      throw error;
+    });
+  }
+
+  return steamPricesPromise;
+}
 let selectedCategory="all";
 let visibleCount=40;
 let filtered=[];
@@ -986,19 +1015,7 @@ function drawHistory(points){
 
 let steamPriceRequestId = 0;
 
-async function loadSteamPricesData(){
-  if(steamPricesData) return steamPricesData;
 
-  const response = await fetch(PRICES_API);
-
-  if(!response.ok){
-    throw new Error("Не удалось загрузить цены GitHub");
-  }
-
-  steamPricesData = await response.json();
-
-  return steamPricesData;
-}
 
 async function loadSteamPrice(s){
   const requestId = ++steamPriceRequestId;
@@ -1020,16 +1037,7 @@ async function loadSteamPrice(s){
   }
 
   try{
-    if(!steamPricesData){
-      const response = await fetch(PRICES_API);
-
-      if(!response.ok){
-        throw new Error("Не удалось загрузить цены GitHub");
-      }
-
-      steamPricesData = await response.json();
-    }
-
+    await loadSteamPricesData();
     if(requestId !== steamPriceRequestId) return;
 
     const item = steamPricesData.data?.[itemName];
