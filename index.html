@@ -1253,8 +1253,11 @@ if(currentHistoryPoints.length){
   });
 });
 
+
 async function loadHistory(s,days){
-  const requestId=++historyRequestId;document.querySelector(".history-error")?.remove();  document.querySelector(".history-error")?.remove();
+  const requestId=++historyRequestId;
+
+  document.querySelector(".history-error")?.remove();
 
   historyStatus.textContent="Загружаем историю цен Steam...";
   historySummary.innerHTML="";
@@ -1264,8 +1267,7 @@ async function loadHistory(s,days){
   const itemName=getMarketName(s);
 
   if(!itemName){
-    historyStatus.textContent=
-      "Для этого предмета не удалось определить английское название Steam.";
+    historyStatus.textContent="Не удалось определить английское название Steam.";
     return;
   }
 
@@ -1273,77 +1275,51 @@ async function loadHistory(s,days){
   const from=new Date();
   from.setDate(from.getDate()-days);
 
-  
-const body={
-    action:"history",
-    item:itemName,
-    days:days,
-    marketplace:"steam",
-    interval:"daily",
-    from:from.toISOString().slice(0,10),
-    to:to.toISOString().slice(0,10)
-  };
+  const fromDate=from.toISOString().slice(0,10);
+  const toDate=to.toISOString().slice(0,10);
 
-
-  historyDebug.textContent=
-    "Запрошенный Steam market_hash_name: "+itemName;
+  historyDebug.textContent="Запрошенный Steam market_hash_name: "+itemName;
 
   try{
-    const response=await fetch(HISTORY_API,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Accept":"application/json"
-      },
-      body:JSON.stringify(body),
-    
-    });
+    const response=await fetch(
+      HISTORY_API+"?t="+Date.now(),
+      {cache:"no-store"}
+    );
 
-    const responseText=await response.text();
-
-    let result={};
-
-    try{
-      result=responseText?JSON.parse(responseText):{};
-    }catch(parseError){
-      throw new Error(
-        "Сервер вернул не JSON. HTTP "+
-        response.status+". Ответ: "+
-        responseText.slice(0,250)
-      );
+    if(!response.ok){
+      throw new Error("GitHub HTTP "+response.status);
     }
+
+    const allHistory=await response.json();
 
     if(requestId!==historyRequestId)return;
 
-    historyDebug.textContent=
-      "Название: "+itemName+
-      " · Период: "+body.from+" — "+body.to+
-      " · HTTP: "+response.status+
-      (result.error?" · Ответ сервера: "+result.error:"");historyDebug.textContent +=
-  " · ПОЛНЫЙ ОТВЕТ: " +
-  JSON.stringify(result).slice(0,2500);
+    const itemHistory=allHistory[itemName];
 
-    if(!response.ok){
-      throw new Error(
-        result.error||result.message||("HTTP "+response.status)
-      );
+    if(!itemHistory || typeof itemHistory!=="object"){
+      historyStatus.textContent="История для этого предмета пока не найдена.";
+      historyDebug.textContent+=" · Предмет отсутствует в history.json";
+      return;
     }
 
-    const rawPoints=
-      Array.isArray(result.data)?result.data:
-      Array.isArray(result.history)?result.history:
-      Array.isArray(result.points)?result.points:[];
-
-    const points=normalizeHistoryPoints(rawPoints);
+    const points=Object.entries(itemHistory)
+      .map(([date,price])=>({
+        date:date,
+        timestamp:date,
+        price:Number(price)
+      }))
+      .filter(point=>
+        Number.isFinite(point.price) &&
+        point.date>=fromDate &&
+        point.date<=toDate
+      )
+      .sort((a,b)=>a.date.localeCompare(b.date));
 
     if(!points.length){
-      historyStatus.textContent=
-        "Исторические данные для этого предмета не найдены.";
-
+      historyStatus.textContent="За выбранный период пока нет сохранённых точек.";
       historyDebug.textContent+=
-        " · Содержимое data: "+
-        JSON.stringify(result.data).slice(0,1500);
-
+        " · Период: "+fromDate+" — "+toDate+
+        " · Всего дат: "+Object.keys(itemHistory).length;
       return;
     }
 
@@ -1354,8 +1330,7 @@ const body={
         await loadUsdRubRate();
       }catch(error){
         historyCurrency="USD";
-        historyDebug.textContent+=
-          " · Не удалось получить курс RUB";
+        historyDebug.textContent+=" · Не удалось получить курс RUB";
       }
     }
 
@@ -1372,44 +1347,42 @@ const body={
     drawHistory(points);
     updateHistorySummary(points);
 
+    historyDebug.textContent=
+      "Название: "+itemName+
+      " · Точек: "+points.length+
+      " · Период: "+fromDate+" — "+toDate;
+
     historyStatus.textContent=
-      "Источник: OpenSkin · Steam · Исторические данные, не текущая цена объявления.";
-}catch(error){
-  if(requestId!==historyRequestId)return;
+      "Источник: GitHub · Steam · История ежедневных цен.";
 
-  const message =
-    error.name==="TimeoutError" ||
-    error.name==="AbortError" ||
-    (error.message||"").includes("aborted")
-      ? "Сервер не ответил за 15 секунд."
-      : "Не удалось загрузить историю цен.";
+  }catch(error){
+    if(requestId!==historyRequestId)return;
 
-    historyStatus.textContent=message;
-  historyDebug.textContent+=
-    " · ТОЧНАЯ ОШИБКА: "+(error.message||String(error));
-  const chartWrap=document.querySelector(".chart-wrap");
+    historyStatus.textContent="Не удалось загрузить историю цен.";
+    historyDebug.textContent+=
+      " · ТОЧНАЯ ОШИБКА: "+(error.message||String(error));
 
-let errorBox=chartWrap.querySelector(".history-error");
+    const chartWrap=document.querySelector(".chart-wrap");
+    let errorBox=chartWrap.querySelector(".history-error");
 
-if(!errorBox){
-  errorBox=document.createElement("div");
-  errorBox.className="history-error";
-  chartWrap.appendChild(errorBox);
-}
+    if(!errorBox){
+      errorBox=document.createElement("div");
+      errorBox.className="history-error";
+      chartWrap.appendChild(errorBox);
+    }
 
-errorBox.innerHTML=`
-  <strong>Не удалось загрузить историю цен</strong>
-  <span>${message}</span>
-  <button type="button" id="retryHistory">Повторить загрузку</button>
-`;
+    errorBox.innerHTML=`
+      <strong>Не удалось загрузить историю цен</strong>
+      <span>${error.message||"Ошибка загрузки"}</span>
+      <button type="button" id="retryHistory">Повторить загрузку</button>
+    `;
 
-document.getElementById("retryHistory").addEventListener("click",()=>{
-  if(currentSkin){
-    loadHistory(currentSkin,days);
+    document.getElementById("retryHistory").addEventListener("click",()=>{
+      if(currentSkin)loadHistory(currentSkin,days);
+    });
   }
-});
 }
-}
+
 
 
 document.querySelectorAll(".period").forEach(button=>{
