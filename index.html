@@ -426,6 +426,7 @@ const historyCanvas=document.getElementById("historyChart");
 const ctx=historyCanvas.getContext("2d");
 
 let skins=[];
+let steamPricesData = null;
 let selectedCategory="all";
 let visibleCount=40;
 let filtered=[];
@@ -608,7 +609,19 @@ updateSkinInfo();
 
   document.querySelectorAll(".period").forEach(b=>{
     b.classList.toggle("active",Number(b.dataset.days)===30);
-  });
+  });async function loadSteamPricesData(){
+  if(steamPricesData) return steamPricesData;
+
+  const response = await fetch(PRICES_API);
+
+  if(!response.ok){
+    throw new Error("Не удалось загрузить цены GitHub");
+  }
+
+  steamPricesData = await response.json();
+
+  return steamPricesData;
+}
 loadSteamPrice(s);
   loadHistory(s,selectedHistoryDays);
 }
@@ -689,9 +702,31 @@ function render(){
     rarity.textContent=s.rarity?.name||"Редкость не указана";
     rarity.style.color=s.rarity?.color||"#ff7900";
     const price=document.createElement("div");
-    price.className="price";
-    price.textContent="Смотреть предложения";
-    details.append(name,weapon,rarity,price);
+price.className="price";
+price.textContent="Загрузка цены...";
+
+loadSteamPricesData()
+  .then(()=>{
+    const minPrice = getCatalogMinSteamPrice(s);
+
+    if(minPrice !== null){
+      loadUsdRubRate().then(rate=>{
+        price.textContent =
+          (minPrice * rate).toLocaleString("ru-RU",{
+            maximumFractionDigits:2
+          }) + " ₽";
+      }).catch(()=>{
+        price.textContent="Цена временно недоступна";
+      });
+    }else{
+      price.textContent="Нет цены Steam";
+    }
+  })
+  .catch(()=>{
+    price.textContent="Ошибка загрузки цены";
+  });
+
+details.append(name,weapon,rarity,price);
     card.append(imagebox,details);
     grid.appendChild(card);
   });
@@ -973,7 +1008,7 @@ async function loadSteamPrice(s){
   if(!priceValue || !priceNote) return;
 
   priceValue.textContent = "Загружаем цену Steam...";
-  priceNote.textContent = "Получаем актуальные данные";
+  priceNote.textContent = "Получаем данные из GitHub";
 
   const itemName = getMarketName(s);
 
@@ -984,31 +1019,25 @@ async function loadSteamPrice(s){
   }
 
   try{
-    const response = await fetch(HISTORY_API,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Accept":"application/json"
-      },
-      body:JSON.stringify({
-        action:"price",
-        item:itemName
-      })
-    });
+    if(!steamPricesData){
+      const response = await fetch(PRICES_API);
 
-    const result = await response.json();
+      if(!response.ok){
+        throw new Error("Не удалось загрузить цены GitHub");
+      }
+
+      steamPricesData = await response.json();
+    }
 
     if(requestId !== steamPriceRequestId) return;
 
-    if(!response.ok){
-      throw new Error(result.error || "Ошибка Steam");
-    }
-
-    const ask = Number(result.ask);
+    const item = steamPricesData.data?.[itemName];
+    const steam = item?.steam;
+    const ask = Number(steam?.ask);
 
     if(!Number.isFinite(ask) || ask <= 0){
       priceValue.textContent = "Нет данных";
-      priceNote.textContent = "Steam пока не предоставил цену";
+      priceNote.textContent = "Для этого варианта нет цены Steam";
       return;
     }
 
@@ -1030,8 +1059,8 @@ async function loadSteamPrice(s){
     priceNote.textContent =
       "Steam · $" + ask.toFixed(2) +
       " · Обновлено: " +
-      (result.updated_at
-        ? new Date(result.updated_at).toLocaleString("ru-RU")
+      (steam.updated_at
+        ? new Date(steam.updated_at).toLocaleString("ru-RU")
         : "время неизвестно");
 
   }catch(error){
@@ -1082,6 +1111,43 @@ function getMarketName(s){
   return availableWear
     ? marketName + " (" + availableWear.name + ")"
     : marketName;
+}function getCatalogMinSteamPrice(s){
+  const data = steamPricesData?.data;
+  if(!data) return null;
+
+  const base = (
+    s.market_hash_name ||
+    s.name_original ||
+    s.name ||
+    ""
+  )
+    .replace(/^(StatTrak™|Souvenir)\s+/i, "")
+    .replace(
+      /\s*\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/,
+      ""
+    );
+
+  if(!base) return null;
+
+  const prices = [];
+
+  (s.wears || []).forEach(w=>{
+    const item = data[base + " (" + w.name + ")"];
+    const ask = Number(item?.steam?.ask);
+
+    if(Number.isFinite(ask) && ask > 0){
+      prices.push(ask);
+    }
+  });
+
+  const plainItem = data[base];
+  const plainAsk = Number(plainItem?.steam?.ask);
+
+  if(Number.isFinite(plainAsk) && plainAsk > 0){
+    prices.push(plainAsk);
+  }
+
+  return prices.length ? Math.min(...prices) : null;
 }
 
 function normalizeHistoryPoints(raw){
