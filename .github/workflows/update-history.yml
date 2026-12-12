@@ -1,0 +1,104 @@
+
+name: Test CS2 price history
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare 10 test skins
+        run: |
+          mkdir -p data
+
+          python - <<'PY'
+          import json
+          from datetime import date, timedelta
+
+          with open("data/prices.json", encoding="utf-8") as f:
+              prices = json.load(f)
+
+          names = list(prices["data"].keys())[:10]
+
+          if not names:
+              raise SystemExit("No skins found in data/prices.json")
+
+          request = {
+              "items": names,
+              "marketplace": "steam",
+              "interval": "daily",
+              "from": (date.today() - timedelta(days=365)).isoformat(),
+              "to": date.today().isoformat()
+          }
+
+          with open("data/history-request.json", "w", encoding="utf-8") as f:
+              json.dump(request, f, ensure_ascii=False)
+
+          print("Test skins:", len(names))
+          for name in names:
+              print(name)
+          PY
+
+      - name: Download history
+        run: |
+          curl --compressed -fLsS --retry 3 --retry-delay 5 \
+            "https://api.openskin.dev/v1/history/batch" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            --data-binary @data/history-request.json \
+            -o data/history-response.json
+
+      - name: Save and measure history
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          with open("data/history-response.json", encoding="utf-8") as f:
+              result = json.load(f)
+
+          data = result.get("data")
+
+          if not isinstance(data, dict):
+              raise SystemExit("Unexpected API response: no data object")
+
+          compact = {"data": data}
+
+          with open("data/history-test.json", "w", encoding="utf-8") as f:
+              json.dump(compact, f, ensure_ascii=False, separators=(",", ":"))
+
+          points = sum(
+              len(values) for values in data.values()
+              if isinstance(values, list)
+          )
+
+          print("Skins returned:", len(data))
+          print("History points:", points)
+          print("File size:", Path("data/history-test.json").stat().st_size, "bytes")
+
+          Path("data/history-request.json").unlink()
+          Path("data/history-response.json").unlink()
+          PY
+
+      - name: Save test result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/history-test.json
+
+          if git diff --cached --quiet; then
+            echo "No history changes to save"
+            exit 0
+          fi
+
+          git commit -m "Test CS2 price history"
+          git push origin HEAD:main
