@@ -396,11 +396,11 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
 <footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer><script>
 "use strict";
 
-const API="https://raw.githubusercontent.com/skintrade-cs2/CSGO-API/main/public/api/ru/skins.json";
-const EN_API="https://raw.githubusercontent.com/skintrade-cs2/CSGO-API/main/public/api/en/skins.json";
+const API="https://cdn.jsdelivr.net/gh/skintrade-cs2/CSGO-API@main/public/api/ru/skins.json";
+const EN_API="https://cdn.jsdelivr.net/gh/skintrade-cs2/CSGO-API@main/public/api/en/skins.json";
 const HISTORY_API="https://skintrade-history.knyazev-egor23-01.workers.dev";
-const PRICES_API="./data/prices.json";
-const RATE_API="./data/rate.json";
+const PRICES_API="https://skintrade-cs2.github.io/SkinTrade/data/prices.json";
+const RATE_API="https://skintrade-cs2.github.io/SkinTrade/data/rate.json";
 const grid=document.getElementById("grid");
 const statusBox=document.getElementById("status");
 const search=document.getElementById("search");
@@ -608,19 +608,7 @@ updateSkinInfo();
 
   document.querySelectorAll(".period").forEach(b=>{
     b.classList.toggle("active",Number(b.dataset.days)===30);
-  });async function loadSteamPricesData(){
-  if(steamPricesData) return steamPricesData;
-
-  const response = await fetch(PRICES_API);
-
-  if(!response.ok){
-    throw new Error("Не удалось загрузить цены GitHub");
-  }
-
-  steamPricesData = await response.json();
-
-  return steamPricesData;
-}
+  });
 loadSteamPrice(s);
   loadHistory(s,selectedHistoryDays);
 }
@@ -997,6 +985,20 @@ function drawHistory(points){
 
 
 let steamPriceRequestId = 0;
+
+async function loadSteamPricesData(){
+  if(steamPricesData) return steamPricesData;
+
+  const response = await fetch(PRICES_API);
+
+  if(!response.ok){
+    throw new Error("Не удалось загрузить цены GitHub");
+  }
+
+  steamPricesData = await response.json();
+
+  return steamPricesData;
+}
 
 async function loadSteamPrice(s){
   const requestId = ++steamPriceRequestId;
